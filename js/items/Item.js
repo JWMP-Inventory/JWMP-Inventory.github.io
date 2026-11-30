@@ -192,17 +192,22 @@ class Item {
     return style === "INT" ? `${prefix}_${w}_${h}_INT` : `${prefix}_${style}_${w}_${h}`;
   }
 
+  /** Slab finished fronts come from 505; other door styles from 307. */
+  frontBldg() {
+    return this.styleCode() === "SLAB" ? "505" : "307";
+  }
+
   /** Beveled Shaker front: 7 panels, e.g. ULBRD18_30_APIP (no underscore after the prefix). */
   beveledParts(prefix, w, h) {
     w = pad2(w);
     return [
-      part(`${prefix}${w}_${h}_APIP`, "Inner Panel", 1, "505"),
-      part(`${prefix}${w}_${h}_APF`, "Perimeter Panel", 1, "505"),
-      part(`${prefix}${w}_${h}_APB`, "Rear Panel", 1, "505"),
-      part(`${prefix}${h}_AP_INSERT_LEFT`, "Left Filler Panel", 1, "505"),
-      part(`${prefix}${h}_AP_INSERT_RIGHT`, "Right Filler Panel", 1, "505"),
-      part(`${prefix}${w}_AP_INSERT_TOP`, "Top Filler Panel", 1, "505"),
-      part(`${prefix}${w}_AP_INSERT_BOTTOM`, "Bottom Filler Panel", 1, "505"),
+      part(`${prefix}${w}_${h}_APIP`, "Inner Panel", 1, "307"),
+      part(`${prefix}${w}_${h}_APF`, "Perimeter Panel", 1, "307"),
+      part(`${prefix}${w}_${h}_APB`, "Rear Panel", 1, "307"),
+      part(`${prefix}${h}_AP_INSERT_LEFT`, "Left Filler Panel", 1, "307"),
+      part(`${prefix}${h}_AP_INSERT_RIGHT`, "Right Filler Panel", 1, "307"),
+      part(`${prefix}${w}_AP_INSERT_TOP`, "Top Filler Panel", 1, "307"),
+      part(`${prefix}${w}_AP_INSERT_BOTTOM`, "Bottom Filler Panel", 1, "307"),
     ];
   }
 
@@ -212,8 +217,8 @@ class Item {
     const style = this.styleCode(), code = this.frontCode("ULBDRW", w, h);
     if (style === "AP") return this.beveledParts("ULBDRW", w, h);
     return [
-      part(`${code}_DF`, "Finished Drawer Front", 1, "505"),
-      part(`${code}_DB`, "Finished Drawer Rear", 1, "505"),
+      part(`${code}_DF`, "Finished Drawer Front", 1, this.frontBldg()),
+      part(`${code}_DB`, "Finished Drawer Rear", 1, this.frontBldg()),
       ...(style === "TRS" ? [part(`ULBDRW_TRS_${pad2(w)}_${h}_TRSIP`, "TRS Inner Panel for Drawers")] : []),
     ];
   }
@@ -300,7 +305,7 @@ class Item {
   sealParts(fronts) {
     if (!fronts) return [];
     if (this.location === "Indoor") return [part("RB_BUMPER", "Rubber Bumper", fronts * 2)];
-    if (this.location === "Outdoor") return [part("RB_GASKET", "Rubber Gasket (inches)", this.gasketLength())];
+    if (this.location === "Outdoor") return [part("RB_GASKET", "Rubber Gasket (inches)", this.gasketLength(), "505")];
     return [];
   }
 

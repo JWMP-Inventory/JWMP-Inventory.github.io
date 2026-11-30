@@ -48,7 +48,10 @@ class Base extends Item {
     // 2 door, no drawer: images come in 6" steps (FHB30-2D-HECH), each also used for the width 3" below it.
     const sized = this.subtype === "Double Door" && !d.length
       ? [`${this.height === 30 ? "A" : "F"}HB${this.width % 6 ? this.width + 3 : this.width}-2D-HECH`] : [];
-    return [...twoDrawer, ...sized, ...(drawer ? [base + drawer + swing] : []), base + swing];
+    // Full height 1 door, 21" or less, no drawer or a quarter drawer: FHB21-1D-L / FHB21-1D-1QDR-R.
+    const small = this.subtype === "Single Door" && this.width <= 21 && this.height === 34.5 && this.swing
+      && ["None", "Quarter Drawer"].includes(this.drawer) ? [`FHB21-1D${drawer}${swing}`] : [];
+    return [...small, ...twoDrawer, ...sized, ...(drawer ? [base + drawer + swing] : []), base + swing];
   }
 
   sku() {
@@ -96,7 +99,7 @@ class Base extends Item {
     return [
       ...this.doorParts("Left", w / 2), ...this.doorParts("Right", w / 2),
       // Outdoor double doors get a flap where the two doors meet.
-      ...(this.location === "Outdoor" ? inAssembly("Double Door Flap", [part(`DBL_FLAP_${this.doorHeight()}`, "Double Door Flap")]) : []),
+      ...(this.location === "Outdoor" ? inAssembly("Double Door Flap", [part(`DBL_FLAP_${this.doorHeight()}`, "Double Door Flap", 1, "505")]) : []),
     ];
   }
 
@@ -164,7 +167,7 @@ class Base extends Item {
     // Doors with handles carry the handle style at the end, e.g. ULBLD_SLAB_09_30_DF_6IC.
     const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${HANDLE_STYLE}`;
     const code = this.frontCode(`ULB${swing[0]}D`, width, this.doorHeight());
-    const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, "505"), part(`${code}_DB${handle}`, `${swing} Door Back`, 1, "505")];
+    const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, this.frontBldg()), part(`${code}_DB${handle}`, `${swing} Door Back`, 1, this.frontBldg())];
     if (style === "TRS") parts.push(part(`ULB${swing[0]}D_TRS_${pad2(width)}_TRSIP`, "TRS Inner Panel for Doors"));
     return inAssembly(`${swing} Door Assembly`, parts, 1);
   }

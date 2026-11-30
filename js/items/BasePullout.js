@@ -90,8 +90,8 @@ class BasePullout extends Item {
     const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${HANDLE_STYLE}`;
     const code = this.frontCode("ILBPO", w, h);
     return inAssembly("Pullout Front Assembly", [
-      part(`${code}_DF${handle}`, "Pullout Front", 1, "505"),
-      part(`${code}_DB${handle}`, "Pullout Back", 1, "505"),
+      part(`${code}_DF${handle}`, "Pullout Front", 1, this.frontBldg()),
+      part(`${code}_DB${handle}`, "Pullout Back", 1, this.frontBldg()),
       ...(style === "TRS" ? [part(`ILBPO_TRS_${pad2(w)}_${h}_TRSIP`, "TRS Inner Panel")] : []),
     ], 1);
   }
@@ -103,12 +103,12 @@ class BasePullout extends Item {
     const can = { "Pull Out Single Trashcan": "POSTC", "Pull Out Double Trashcan": "PODTC" }[this.subtype];
     if (can) {
       return inAssembly(`${can} Drawer Assembly`, [
-        part(`ILBPOBOX_${w}_${h}_POTC_1`, "Internal Pullout Front", 1, "505"),
-        part(`ILBPOBOX_${w}_${dd}_${can}_2`, "Internal Pullout Top", 1, "505"),
-        part(`ILBPOBOX_${w}_${dd}_POTC_3`, "Internal Pullout Bottom", 1, "505"),
-        part(`ILBPOBOX_${h}_POTC_ANGLE_1`, "Rear Right Post", 1, "505"),
-        part(`ILBPOBOX_${h}_POTC_ANGLE_2`, "Rear Left Post", 1, "505"),
-        part(`ILBPOBOX_${w}_${dd}_POTC_4`, "Floor Filler", 1, "505"),
+        part(`ILBPOBOX_${w}_${h}_POTC_1`, "Internal Pullout Front", 1, "307"),
+        part(`ILBPOBOX_${w}_${dd}_${can}_2`, "Internal Pullout Top", 1, "307"),
+        part(`ILBPOBOX_${w}_${dd}_POTC_3`, "Internal Pullout Bottom", 1, "307"),
+        part(`ILBPOBOX_${h}_POTC_ANGLE_1`, "Rear Right Post", 1, "307"),
+        part(`ILBPOBOX_${h}_POTC_ANGLE_2`, "Rear Left Post", 1, "307"),
+        part(`ILBPOBOX_${w}_${dd}_POTC_4`, "Floor Filler", 1, "307"),
       ], 1);
     }
     return [];
