@@ -122,6 +122,131 @@
      "before": 55,
      "after": 54
     }
+   ],
+   "reversedBy": "mx67lbvl"
+  },
+  {
+   "id": "mx67lbvl",
+   "action": "Reverse",
+   "job": "103934",
+   "of": "mx67jcmc",
+   "date": "2026-12-02T14:16:16.737Z",
+   "user": "JWMP-Inventory",
+   "parts": [
+    {
+     "partNo": "HE_24_24",
+     "qty": 1,
+     "before": 32,
+     "after": 33
+    },
+    {
+     "partNo": "HE_30_24",
+     "qty": 1,
+     "before": 17,
+     "after": 18
+    },
+    {
+     "partNo": "FL_24_24",
+     "qty": 1,
+     "before": 26,
+     "after": 27
+    },
+    {
+     "partNo": "FL_30_24",
+     "qty": 1,
+     "before": 16,
+     "after": 17
+    },
+    {
+     "partNo": "LHS_24_34.5",
+     "qty": 2,
+     "before": 45,
+     "after": 47
+    },
+    {
+     "partNo": "RHS_24_34.5",
+     "qty": 2,
+     "before": 40,
+     "after": 42
+    },
+    {
+     "partNo": "BA_24_34.5",
+     "qty": 1,
+     "before": 25,
+     "after": 26
+    },
+    {
+     "partNo": "BA_30_34.5",
+     "qty": 1,
+     "before": 23,
+     "after": 24
+    },
+    {
+     "partNo": "24_3.5FLCH_LEFT",
+     "qty": 2,
+     "before": 178,
+     "after": 180
+    },
+    {
+     "partNo": "24_3.5FLCH_RIGHT",
+     "qty": 2,
+     "before": 178,
+     "after": 180
+    },
+    {
+     "partNo": "HC_34.5L_FTR_FALSE_QTR_DR",
+     "qty": 1,
+     "before": 89,
+     "after": 90
+    },
+    {
+     "partNo": "HC_34.5L_FTR_QTR_DRAWER_DR",
+     "qty": 1,
+     "before": 73,
+     "after": 74
+    },
+    {
+     "partNo": "HC_34.5R_FTR_FALSE_QTR_DR",
+     "qty": 1,
+     "before": 139,
+     "after": 140
+    },
+    {
+     "partNo": "HC_34.5R_FTR_QTR_DRAWER_DR",
+     "qty": 1,
+     "before": 73,
+     "after": 74
+    },
+    {
+     "partNo": "HECH_24",
+     "qty": 1,
+     "before": 34,
+     "after": 35
+    },
+    {
+     "partNo": "RPP_30_1QDR_INDOOR",
+     "qty": 1,
+     "before": 54,
+     "after": 55
+    },
+    {
+     "partNo": "RPP_30_1QDR_REAR_UNIVERSAL",
+     "qty": 1,
+     "before": 54,
+     "after": 55
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_INDOOR",
+     "qty": 1,
+     "before": 54,
+     "after": 55
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_REAR_UNIVERSAL",
+     "qty": 1,
+     "before": 54,
+     "after": 55
+    }
    ]
   }
  ]
