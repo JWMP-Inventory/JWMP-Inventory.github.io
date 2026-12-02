@@ -248,6 +248,94 @@
      "after": 55
     }
    ]
+  },
+  {
+   "id": "mx6fzh92",
+   "action": "Release",
+   "job": "104121",
+   "desc": "Custom Architectural Solutions - Eric Anderson",
+   "date": "2026-12-02T18:11:13.814Z",
+   "user": "JWMP-Inventory",
+   "parts": [
+    {
+     "partNo": "HE_18_24",
+     "qty": 3,
+     "before": 18,
+     "after": 15
+    },
+    {
+     "partNo": "FL_18_24",
+     "qty": 3,
+     "before": 17,
+     "after": 14
+    },
+    {
+     "partNo": "LHS_24_34.5",
+     "qty": 3,
+     "before": 47,
+     "after": 44
+    },
+    {
+     "partNo": "RHS_24_34.5",
+     "qty": 3,
+     "before": 42,
+     "after": 39
+    },
+    {
+     "partNo": "BA_18_34.5",
+     "qty": 3,
+     "before": 20,
+     "after": 17
+    },
+    {
+     "partNo": "24_3.5FLCH_LEFT",
+     "qty": 3,
+     "before": 180,
+     "after": 177
+    },
+    {
+     "partNo": "24_3.5FLCH_RIGHT",
+     "qty": 3,
+     "before": 180,
+     "after": 177
+    },
+    {
+     "partNo": "HC_34.5L_FTR_QTR_DRAWER_DR",
+     "qty": 3,
+     "before": 74,
+     "after": 71
+    },
+    {
+     "partNo": "HC_34.5R_FTR_QTR_DRAWER_DR",
+     "qty": 3,
+     "before": 74,
+     "after": 71
+    },
+    {
+     "partNo": "RPP_30_1QDR_OUTDOOR",
+     "qty": 3,
+     "before": 17,
+     "after": 14
+    },
+    {
+     "partNo": "RPP_30_1QDR_REAR_UNIVERSAL",
+     "qty": 3,
+     "before": 55,
+     "after": 52
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_OUTDOOR",
+     "qty": 3,
+     "before": 17,
+     "after": 14
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_REAR_UNIVERSAL",
+     "qty": 3,
+     "before": 55,
+     "after": 52
+    }
+   ]
   }
  ]
 }
