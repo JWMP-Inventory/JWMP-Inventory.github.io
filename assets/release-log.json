@@ -1,0 +1,128 @@
+{
+ "releases": [
+  {
+   "id": "mx67jcmc",
+   "action": "Release",
+   "job": "103934",
+   "desc": "Reams Enterprises",
+   "date": "2026-12-02T14:14:44.388Z",
+   "user": "JWMP-Inventory",
+   "parts": [
+    {
+     "partNo": "HE_24_24",
+     "qty": 1,
+     "before": 33,
+     "after": 32
+    },
+    {
+     "partNo": "HE_30_24",
+     "qty": 1,
+     "before": 18,
+     "after": 17
+    },
+    {
+     "partNo": "FL_24_24",
+     "qty": 1,
+     "before": 27,
+     "after": 26
+    },
+    {
+     "partNo": "FL_30_24",
+     "qty": 1,
+     "before": 17,
+     "after": 16
+    },
+    {
+     "partNo": "LHS_24_34.5",
+     "qty": 2,
+     "before": 47,
+     "after": 45
+    },
+    {
+     "partNo": "RHS_24_34.5",
+     "qty": 2,
+     "before": 42,
+     "after": 40
+    },
+    {
+     "partNo": "BA_24_34.5",
+     "qty": 1,
+     "before": 26,
+     "after": 25
+    },
+    {
+     "partNo": "BA_30_34.5",
+     "qty": 1,
+     "before": 24,
+     "after": 23
+    },
+    {
+     "partNo": "24_3.5FLCH_LEFT",
+     "qty": 2,
+     "before": 180,
+     "after": 178
+    },
+    {
+     "partNo": "24_3.5FLCH_RIGHT",
+     "qty": 2,
+     "before": 180,
+     "after": 178
+    },
+    {
+     "partNo": "HC_34.5L_FTR_FALSE_QTR_DR",
+     "qty": 1,
+     "before": 90,
+     "after": 89
+    },
+    {
+     "partNo": "HC_34.5L_FTR_QTR_DRAWER_DR",
+     "qty": 1,
+     "before": 74,
+     "after": 73
+    },
+    {
+     "partNo": "HC_34.5R_FTR_FALSE_QTR_DR",
+     "qty": 1,
+     "before": 140,
+     "after": 139
+    },
+    {
+     "partNo": "HC_34.5R_FTR_QTR_DRAWER_DR",
+     "qty": 1,
+     "before": 74,
+     "after": 73
+    },
+    {
+     "partNo": "HECH_24",
+     "qty": 1,
+     "before": 35,
+     "after": 34
+    },
+    {
+     "partNo": "RPP_30_1QDR_INDOOR",
+     "qty": 1,
+     "before": 55,
+     "after": 54
+    },
+    {
+     "partNo": "RPP_30_1QDR_REAR_UNIVERSAL",
+     "qty": 1,
+     "before": 55,
+     "after": 54
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_INDOOR",
+     "qty": 1,
+     "before": 55,
+     "after": 54
+    },
+    {
+     "partNo": "RPP_30_R_1QDR_REAR_UNIVERSAL",
+     "qty": 1,
+     "before": 55,
+     "after": 54
+    }
+   ]
+  }
+ ]
+}
