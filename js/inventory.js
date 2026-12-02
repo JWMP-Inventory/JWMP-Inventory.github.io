@@ -29,9 +29,9 @@ const Inventory = {
     this.rows = base.map((r, i) => ({ ...r, ...this.edits[this.keys[i]] }));
     this.cols = [...new Set(base.flatMap(r => Object.keys(r)))].filter(c => !HIDDEN_COLS.includes(c));
     const updated = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : "";
-    $("invSub").textContent = `Inventory from assets/inventory.json${updated ? " · last updated " + updated : ""}. Click a cell to edit it.`;
+    $("invSub").textContent = `Inventory from assets/inventory.json${updated ? " · last updated " + updated : ""}.${this.editable() ? " Click a cell to edit it." : ""}`;
     $("invMsg").hidden = true;
-    $("invTools").hidden = false;
+    $("invTools").hidden = !this.editable();
     this.render();
   },
 
@@ -72,10 +72,20 @@ const Inventory = {
     });
     const head = this.cols.map(c => `<th data-col="${esc(c)}" aria-sort="${c === col ? (dir > 0 ? "ascending" : "descending") : "none"}">${esc(c)}${c === col ? (dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("");
     const body = idx.map(i => `<tr>${this.cols.map(c =>
-      `<td contenteditable="plaintext-only" spellcheck="false" data-row="${i}" data-col="${esc(c)}"${this.isEdited(i, c) ? ' class="edited"' : ""}>${esc(this.rows[i][c] ?? "")}</td>`).join("")}</tr>`).join("");
+      `<td${this.editable() ? ' contenteditable="plaintext-only" spellcheck="false"' : ""} data-row="${i}" data-col="${esc(c)}"${this.isEdited(i, c) ? ' class="edited"' : ""}>${esc(this.rows[i][c] ?? "")}</td>`).join("")}</tr>`).join("");
     $("invTable").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
     $("invCount").textContent = `${idx.length} of ${this.rows.length} parts`;
     this.renderCount();
+  },
+
+  /** Cells can be edited only by whoever has connected a GitHub token (see sync.js); everyone else reads. */
+  editable() {
+    return GitHubSync.connected();
+  },
+
+  clearEdits() {
+    this.edits = {};
+    try { localStorage.removeItem(EDITS_KEY); } catch (e) {}
   },
 
   /** Downloads the file with the edits applied, to replace assets/inventory.json. */
@@ -119,10 +129,21 @@ $("invFile").addEventListener("change", async e => {
   try { Inventory.load(JSON.parse(await f.text())); } catch (err) { $("invMsg").textContent = "That file isn't valid inventory JSON."; }
 });
 
-fetch("assets/inventory.json")
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(data => Inventory.load(data))
-  .catch(() => {
+// Connected (token holder): read straight from GitHub, so it's never behind.
+// Everyone else: the site's copy, skipping the browser cache (it can still be about a minute behind a release).
+async function loadInventory() {
+  try {
+    if (GitHubSync.connected()) {
+      try { Inventory.load((await GitHubSync.snapshot()).inv); return; } catch (e) { console.warn(e); }
+    }
+    const r = await fetch(`assets/inventory.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    Inventory.load(await r.json());
+  } catch (e) {
     $("invMsg").textContent = "Couldn't load assets/inventory.json automatically (browsers block this when the page is opened straight from the folder). Choose Open inventory.json to load it.";
     $("invPick").hidden = false;
-  });
+  }
+}
+renderSync();
+loadInventory();
+loadLog();

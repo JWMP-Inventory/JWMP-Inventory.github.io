@@ -70,7 +70,10 @@ function render(focus) {
   if (focus) { const el = $("rows").querySelector(`[data-i="${focus.i}"][data-k="${focus.k}"]`); if (el) el.focus(); }
 }
 
+// The last generated job, for Release Job (sync.js). Cleared by any edit so a stale BOM can't be released.
+let lastRun = null;
 function setStatus(ready) {
+  if (!ready) lastRun = null;
   const s = $("status");
   s.textContent = ready ? "Generated" : "Not generated";
   s.classList.toggle("ready", ready);
@@ -101,7 +104,13 @@ $("rows").addEventListener("change", e => {
   if (el.tagName !== "SELECT" || el.dataset.i == null) return;
   const i = +el.dataset.i, k = el.dataset.k;
   if (k === "type") items[i] = ItemRegistry.switchType(items[i], el.value);
-  else { items[i][k] = NUMERIC_KEYS.includes(k) ? Number(el.value) : el.value; items[i].normalize(); }
+  else {
+    // Shelf default can depend on the drawer: keep shelves at the default if it was still the default.
+    const it = items[i], oldDef = it.fields().shelves.default, atDefault = it.shelves === oldDef;
+    it[k] = NUMERIC_KEYS.includes(k) ? Number(el.value) : el.value;
+    if (atDefault && k !== "shelves" && it.fields().shelves.kind === "select") it.shelves = it.fields().shelves.default;
+    it.normalize();
+  }
   edited(); render({ i, k });
 });
 $("rows").addEventListener("click", e => {
@@ -350,10 +359,11 @@ $("generate").onclick = () => {
   if (!job) { $("jobNo").focus(); return; }
   if (first) return;
   if (totalBad) { $("totalLines").focus(); return; }
-  const boms = BOMGenerator.generate(items);
-  renderResults(job, boms, BOMGenerator.tally(boms));
+  const boms = BOMGenerator.generate(items), tally = BOMGenerator.tally(boms);
+  renderResults(job, boms, tally);
   renderSheets(job, boms, total);
   setStatus(true);
+  lastRun = { job, desc: $("jobDesc").value.trim(), tally };
   location.hash = "bom-results";
 };
 

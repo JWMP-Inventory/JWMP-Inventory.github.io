@@ -10,7 +10,8 @@ class Base extends Item {
       swing: single ? selectField(["Left", "Right"]) : NONE,
       // Double doors can have 2 drawers side by side.
       drawer: drawerField(["None", "Quarter Drawer", "Third Drawer", ...(single ? [] : ["2 Quarter Drawers", "2 Third Drawers"])]),
-      shelves: selectField(SHELF_COUNTS, { default: 2 }),
+      // 1 shelf by default with a drawer (or false drawer), else 2.
+      shelves: selectField(SHELF_COUNTS, { default: this.drawer && this.drawer !== "None" ? 1 : 2 }),
       floorBracket: toggleField(),
       width: selectField(single ? range(9, 24, 3) : range(24, 48, 3)),
     };

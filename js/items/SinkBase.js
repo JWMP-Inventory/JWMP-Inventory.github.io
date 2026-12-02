@@ -6,7 +6,7 @@ class SinkBase extends Base {
   fields() {
     return {
       ...super.fields(),
-      shelves: selectField(SHELF_COUNTS, { default: 1 }),
+      shelves: selectField(SHELF_COUNTS, { default: 0 }),
       drawer: drawerField(["None", "Quarter Drawer", "Third Drawer", "False Quarter Drawer", "False Third Drawer"]),
     };
   }
