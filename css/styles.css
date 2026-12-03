@@ -163,3 +163,4 @@ table.plain th{background:var(--panel2);color:var(--muted);border-radius:0!impor
 #relProblems{margin:10px 0;padding-left:20px}
 #relDlg tr.bad td{color:var(--err);font-weight:600}
 #syncOn span,#syncWho{color:var(--muted)}
+.sheet td.stock{text-align:center;font-weight:700}

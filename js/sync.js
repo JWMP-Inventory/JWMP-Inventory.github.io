@@ -11,7 +11,7 @@ const RELEASE_CATEGORIES = [
   ["Headers", /^(GB)?HE_/],
   ["Floors", /^(GB)?FL_/],
   ["Sides", /^(GB)?[LR]HS_/],
-  ["Backs", /^(GB)?BA_/],
+  ["Backs", /^(GB|W)?BA_/], // WBA_ = wall cabinet back
   ["Channels", /^(GB)?HECH_|FLCH|^HC_/],
   ["Pilasters", /^RPP_/], // RPPSH_ (shelves) doesn't match
 ];

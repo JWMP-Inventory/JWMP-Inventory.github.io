@@ -52,7 +52,10 @@ class Base extends Item {
     // Full height 1 door, 21" or less, no drawer or a quarter drawer: FHB21-1D-L / FHB21-1D-1QDR-R.
     const small = this.subtype === "Single Door" && this.width <= 21 && this.height === 34.5 && this.swing
       && ["None", "Quarter Drawer"].includes(this.drawer) ? [`FHB21-1D${drawer}${swing}`] : [];
-    return [...small, ...twoDrawer, ...sized, ...(drawer ? [base + drawer + swing] : []), base + swing];
+    // 2 door, 1 quarter or third drawer: FHB30-2D-1QDR for 27-30", FHB36-2D-1QDR for 33" and up (none yet for 24).
+    const w = this.width, oneDrawer = this.subtype === "Double Door" && d.length === 1
+      ? (w === 27 || w === 30 ? ["FHB30-2D-1QDR"] : w >= 33 ? ["FHB36-2D-1QDR"] : []) : [];
+    return [...small, ...oneDrawer, ...twoDrawer, ...sized, ...(drawer ? [base + drawer + swing] : []), base + swing];
   }
 
   sku() {

@@ -26,8 +26,14 @@ class WallCabinet extends Base {
     };
   }
 
+  // Most specific first; BASE-WALL is the catch-all. Add width/height pictures to the list ahead of it.
   defaultImage() {
-    return ""; // no wall cabinet image yet (don't fall back to the Base one)
+    const s = this.swing[0], single = this.subtype === "Single Door" && s;
+    // Short and wide (15" high or less, 18-24" wide): WALL-WIDE-1D-L / -R.
+    const wide = single && this.height !== "" && this.height <= 15 && this.width >= 18 && this.width <= 24 ? [`WALL-WIDE-1D-${s}`] : [];
+    // 2 door, 21" high or less, 27" wide or more: WALL-SHORT-WIDE.
+    const shortWide = this.subtype === "Double Door" && this.height !== "" && this.height <= 21 && this.width >= 27 ? ["WALL-SHORT-WIDE"] : [];
+    return [...wide, ...shortWide, ...(single ? [`WALL-1D-${s}`] : []), "BASE-WALL"];
   }
 
   sku() {
@@ -43,7 +49,7 @@ class WallCabinet extends Base {
     const { depth: d, height: h } = this, w = pad2(this.width);
     return [
       ...inAssembly("Box Assembly", [
-        part(`BA_${w}_${h}`, "Back"),
+        part(`WBA_${w}_${h}`, "Back"),
         part(`LHS_${d}_${h}`, "Left Side"),
         part(`RHS_${d}_${h}`, "Right Side"),
         part(`FL_${w}_${d}`, "Floor"),
@@ -52,10 +58,34 @@ class WallCabinet extends Base {
         ...this.hingeChannelParts(h),
       ]),
       // Shelves only; wall cabinets have no pilasters or shelf brackets.
-      ...(this.shelves > 0 ? inAssembly("Shelves", [part(`USH_${w}_${d}`, "Shelf", this.shelves, "505")]) : []),
+      ...(this.shelves > 0 ? inAssembly("Shelves", [part(`USH_${w}_${d}`, "Wall Shelf", this.shelves, "505")]) : []),
       ...this.allDoorParts(),
       ...this.hardwareParts(), // no floor channels, so no legs
     ];
+  }
+
+  /**
+   * Estimated weight (lbs) of a box part with no inventory weight, scaled from the Base box parts' inventory weights:
+   * backs ~0.0131 lb/sq in, sides ~0.0128, floors 0.9 + 0.0147/sq in, headers 0.84 + 0.084/in of width (+0.04/in of depth over 24),
+   * hinge channels 0.0696/in of height, shelves 0.2 + 0.0115/sq in. The lower cover is weighed like a floor (rough guess).
+   */
+  estimateWeight(partNo) {
+    const { width: w, depth: d, height: h } = this;
+    const rules = [
+      [/^W?BA_/, () => 0.0131 * w * h],
+      [/^[LR]HS_/, () => 0.0128 * d * h],
+      [/^(FL|LRCV)_/, () => 0.9 + 0.0147 * w * d],
+      [/^HE_/, () => 0.84 + 0.084 * w + 0.04 * (d - 24)],
+      [/^HC_/, () => 0.0696 * h],
+      [/^USH_/, () => 0.2 + 0.0115 * w * d], // from the Base shelves (RPPSH), within ~5% at 24" deep
+    ];
+    const rule = rules.find(([re]) => re.test(partNo));
+    return rule ? rule[1]() : null;
+  }
+
+  /** Wall hinge channels: HC_30L_WALL / HC_30R_WALL (no FTR_DR). */
+  hingeChannelParts(h = this.height) {
+    return [part(`HC_${h}L_WALL`, "Left Hinge Channel"), part(`HC_${h}R_WALL`, "Right Hinge Channel")];
   }
 
   /** Wall cabinet doors are the full cabinet height. */

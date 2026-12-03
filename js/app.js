@@ -259,10 +259,14 @@ function weightText(parts, item) {
       if (p.partNo.startsWith("CAB_LEG_")) lbs += p.qty;
       continue;
     }
-    lbs += (Inventory.weightOf(p.partNo) || 0) * p.qty; // parts without a weight count as 0
+    // Inventory weight first, then the item's own estimate (wall box parts), else 0.
+    lbs += (Inventory.weightOf(p.partNo) ?? item.estimateWeight?.(p.partNo) ?? 0) * p.qty;
   }
   return `${Math.round(lbs * 10) / 10} lbs`;
 }
+
+/** True if the part number is in the Product Data table (shown as a check in the sheet's STOCK column). */
+const inInventory = partNo => Inventory.rows.some(r => String(r["Part Number"]) === partNo);
 
 /** One sheet for a unit. parts is the list for this page; heading names the page (main BOM or hardware). */
 function sheetHTML(b, job, n, total, totalLines, parts, heading) {
@@ -270,15 +274,16 @@ function sheetHTML(b, job, n, total, totalLines, parts, heading) {
   const rows = parts.length
     ? bomRows(parts).map(p => p.header
       ? `<tr class="asm ${asmClass(p.header)}"><td>${esc(p.header)}</td><td></td><td>${p.qty}</td><td>-</td></tr>`
-      : `<tr><td>${esc(p.description)}</td><td>${esc(p.bldg)}</td><td>${p.qty}</td><td>${esc(p.partNo)}</td></tr>`).join("")
+      : `<tr><td>${esc(p.description)}</td><td class="stock">${inInventory(p.partNo) ? "✓" : ""}</td><td>${p.qty}</td><td>${esc(p.partNo)}</td></tr>`).join("")
     : `<tr><td colspan="4">No parts defined yet for ${esc(it.constructor.label)}.</td></tr>`;
-  const title = `${it.height === 30 ? "ADA Height" : "Full Height"} ${it.constructor.label}`;
+  // Wall cabinets have a custom height, so no ADA/Full Height prefix.
+  const title = it instanceof WallCabinet ? it.constructor.label : `${it.height === 30 ? "ADA Height" : "Full Height"} ${it.constructor.label}`;
   const dim = v => (v === "" ? "-" : `${v}"`);
   const chips = [it.subtype, it.drawer && it.drawer !== "None" ? it.drawer : "", it.door].map(c => `<span>${esc(c || "-")}</span>`).join("");
   return `<article class="sheet">
     <div>
       <h2>${heading}</h2>
-      <table><thead><tr><th>PART NAME</th><th>BLDG</th><th>QTY</th><th>SKU</th></tr></thead><tbody>${rows}</tbody></table>
+      <table><thead><tr><th>PART NAME</th><th>STOCK</th><th>QTY</th><th>SKU</th></tr></thead><tbody>${rows}</tbody></table>
       ${heading === "BILL OF MATERIAL" ? `<div class="skubox notesbox"><span>Special Instructions</span><b>${esc(it.notes || "")}</b></div>` : ""}
     </div>
     <div class="sheet-side">
