@@ -266,7 +266,8 @@ function weightText(parts, item) {
 }
 
 /** True if the part number is in the Product Data table (shown as a check in the sheet's STOCK column). */
-const inInventory = partNo => Inventory.rows.some(r => String(r["Part Number"]) === partNo);
+// ULDRW sides and bodies never get the checkmark.
+const inInventory = partNo => !/^ULDRW.*_(SIDE|BODY)$/.test(partNo) && Inventory.rows.some(r => String(r["Part Number"]) === partNo);
 
 /** One sheet for a unit. parts is the list for this page; heading names the page (main BOM or hardware). */
 function sheetHTML(b, job, n, total, totalLines, parts, heading) {

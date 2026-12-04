@@ -248,7 +248,11 @@ class Item {
     const fronts = doors + this.drawers().length;
     const legs = this.floorChannelCount() * 2;
     const handles = NO_HANDLE_STYLES.includes(this.door) ? 0 : fronts;
-    return inAssembly("Hardware", [
+    // Outdoor hinged doors: 2 mag plates per cabinet, single or double door style.
+    // Listed with the shelves and pilasters on the main BOM, not under Hardware.
+    const magPlates = doors && this.hasHinges() && this.location === "Outdoor"
+      ? inAssembly(this.shelfAssembly(), [part(`MAG_PLATE_${doors === 1 ? "SINGLE" : "DOUBLE"}`, "Mag Plate", 2)]) : [];
+    return [...magPlates, ...inAssembly("Hardware", [
       ...(doors && this.hasHinges() ? [part("HD_HINGE", "Soft Close Hinge", doors * 2)] : []),
       ...this.sealParts(fronts),
       // Fasteners: 4 1/4-20 rivnuts and screws per leg; the #10 and #8 sizes are filled in by bomParts().
@@ -260,16 +264,18 @@ class Item {
       part("SCREW_10", "#10 Screw", 0),
       part("SCREW_8", "#8 Screw", 0),
       part("SCREW_.25_20", "1/4-20 Screw", legs * 4),
-      // Outdoor hinged doors: 2 mag plates per cabinet, single or double door style.
-      ...(doors && this.hasHinges() && this.location === "Outdoor"
-        ? [part(`MAG_PLATE_${doors === 1 ? "SINGLE" : "DOUBLE"}`, "Mag Plate", 2)] : []),
       // 2 legs per floor channel: 4.5" for full height, 2.5" for ADA.
       ...(legs ? [part(`CAB_LEG_${this.height === 30 ? "2.5" : "4.5"}`, "Cabinet Leg", legs)] : []),
       ...(handles ? [
         part("CAP_STEM", "Handle Stem", handles * 2, "505"),
         part("CAP_6IN_TUBE", "Handle Tube", handles, "505"),
       ] : []),
-    ]);
+    ])];
+  }
+
+  /** Main-BOM group for shelves, pilasters and mag plates. */
+  shelfAssembly() {
+    return HARDWARE_ASSEMBLY;
   }
 
   /** Drawers each pilaster is set up for. Override when that differs from the drawer count. */

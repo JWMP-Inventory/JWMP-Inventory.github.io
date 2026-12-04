@@ -83,6 +83,11 @@ class WallCabinet extends Base {
     return rule ? rule[1]() : null;
   }
 
+  /** Wall cabinets have no pilasters, so mag plates go with the shelves. */
+  shelfAssembly() {
+    return "Shelves";
+  }
+
   /** Wall hinge channels: HC_30L_WALL / HC_30R_WALL (no FTR_DR). */
   hingeChannelParts(h = this.height) {
     return [part(`HC_${h}L_WALL`, "Left Hinge Channel"), part(`HC_${h}R_WALL`, "Right Hinge Channel")];
