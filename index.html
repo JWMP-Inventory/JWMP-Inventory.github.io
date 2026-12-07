@@ -13,6 +13,7 @@
     <a href="#job-builder" data-view="job-builder">Job Builder</a>
     <a href="#bom-results" data-view="bom-results">BOM Results</a>
     <a href="#product-data" data-view="product-data">Product Data</a>
+    <a href="#parts-used" data-view="parts-used">Parts Used</a>
   </nav>
 </div></header>
 
@@ -110,6 +111,28 @@
       <button class="btn" id="syncSave">Save edits to GitHub</button>
       <button class="btn" id="syncRemove">Remove token</button>
     </div>
+  </div>
+</section>
+
+<section class="view" id="v-parts-used">
+  <div class="head"><div><h1>Parts Used</h1><p class="sub" id="useSub">Loading...</p></div></div>
+  <div class="card">
+    <div class="setall">
+      <select id="useWeek" aria-label="Period"></select>
+      <input id="useSearch" type="search" placeholder="Search parts" aria-label="Search parts" autocomplete="off">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Box parts</h2></div><select id="useCat" aria-label="Category"></select></div>
+    <div id="useBody"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Hardware</h2></div></div>
+    <div id="useHw"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Weekly totals</h2><p class="sub">Weeks run Monday to Sunday. Click a week to filter by it.</p></div></div>
+    <div id="useWeeks"></div>
   </div>
 </section>
 

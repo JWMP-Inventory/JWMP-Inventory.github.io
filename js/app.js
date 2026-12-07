@@ -374,7 +374,7 @@ $("generate").onclick = () => {
 };
 
 /* ---------- views ---------- */
-const VIEWS = ["job-builder", "bom-results", "product-data", "print"];
+const VIEWS = ["job-builder", "bom-results", "product-data", "parts-used", "print"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "job-builder";
   VIEWS.forEach(n => $("v-" + n).classList.toggle("on", n === v));

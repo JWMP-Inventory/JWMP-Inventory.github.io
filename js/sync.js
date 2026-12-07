@@ -167,6 +167,8 @@ async function releaseJob() {
       snap.log.releases.push({
         id: Date.now().toString(36), action: "Release", job: run.job, desc: run.desc, date: new Date().toISOString(), user: GitHubSync.cfg.user,
         parts: rows.map(({ partNo, qty, before, after }) => ({ partNo, qty, before, after })),
+        // The whole consolidated list, hardware included, for the Parts Used tab.
+        used: run.tally.map(({ partNo, description, qty, hardware }) => ({ partNo, description, qty, ...(hardware && { hardware: true }) })),
       });
       const total = rows.reduce((n, r) => n + r.qty, 0);
       await GitHubSync.write(snap, { [INV_PATH]: inventoryText(snap.inv), [LOG_PATH]: logText(snap.log) },
@@ -233,6 +235,8 @@ function afterWrite(snap, msg) {
 
 /* ---------- Product Data: connection and release log ---------- */
 function renderLog(log) {
+  usageLog = log;
+  renderUsage();
   const list = [...(log?.releases || [])].reverse().slice(0, 50);
   $("relLog").innerHTML = list.length
     ? `<div class="tablewrap"><table class="plain"><thead><tr><th>Date</th><th>Action</th><th>Job</th><th>Parts</th><th>By</th><th></th></tr></thead><tbody>${
@@ -241,6 +245,81 @@ function renderLog(log) {
     : '<p class="sub">No jobs released yet.</p>';
 }
 $("relLog").addEventListener("click", e => { const b = e.target.closest("[data-reverse]"); if (b) reverseRelease(b.dataset.reverse); });
+
+/* ---------- Parts Used tab: totals from releases that weren't reversed ---------- */
+let usageLog = null;
+/** Monday 00:00 (local) of the week a date falls in. */
+function weekStart(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+const fmtDay = d => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+const weekLabel = t => { const s = new Date(+t), e = new Date(+t); e.setDate(e.getDate() + 6); return `${fmtDay(s)} – ${fmtDay(e)}`; };
+
+function renderUsage() {
+  const releases = (usageLog?.releases || []).filter(e => e.action === "Release" && !e.reversedBy);
+  const weeks = [...new Set(releases.map(e => +weekStart(e.date)))].sort((a, b) => b - a);
+
+  // Period: past 30 days (default), all time, or one week. Keep the choice if it still exists.
+  const sel = $("useWeek"), prev = sel.value || "month";
+  sel.innerHTML = `<option value="month">Past month</option><option value="all">All time</option>` +
+    weeks.map(t => `<option value="${t}">Week of ${esc(weekLabel(t))}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : "month";
+
+  const cat = $("useCat"), prevCat = cat.value;
+  cat.innerHTML = `<option value="">All categories</option>` + [...RELEASE_CATEGORIES.map(c => c[0]), "Other"].map(c => `<option>${esc(c)}</option>`).join("");
+  cat.value = prevCat;
+
+  const monthAgo = Date.now() - 30 * 864e5;
+  const inPeriod = sel.value === "all" ? releases
+    : sel.value === "month" ? releases.filter(e => +new Date(e.date) >= monthAgo)
+    : releases.filter(e => +weekStart(e.date) === +sel.value);
+  const q = $("useSearch").value.trim().toLowerCase();
+
+  // Releases made before hardware was logged only have their box parts (e.parts).
+  const tally = new Map(); // partNo -> { description, hardware, qty, jobs }
+  for (const e of inPeriod) for (const p of e.used || e.parts) {
+    const t = tally.get(p.partNo) || { description: p.description || "", hardware: !!p.hardware, qty: 0, jobs: new Set() };
+    t.qty += p.qty; t.jobs.add(e.job);
+    tally.set(p.partNo, t);
+  }
+  const all = [...tally].map(([partNo, t]) => ({ partNo, category: releaseCategory(partNo) || "Other", ...t }))
+    .filter(r => !q || r.partNo.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
+  const order = c => { const i = RELEASE_CATEGORIES.findIndex(x => x[0] === c); return i < 0 ? 99 : i; };
+  const box = all.filter(r => !r.hardware && (!cat.value || r.category === cat.value))
+    .sort((a, b) => order(a.category) - order(b.category) || a.partNo.localeCompare(b.partNo));
+  const hw = all.filter(r => r.hardware).sort((a, b) => a.partNo.localeCompare(b.partNo));
+
+  const sum = rs => rs.reduce((n, r) => n + r.qty, 0);
+  const table = (rs, first, firstOf, empty) => rs.length
+    ? `<div class="tablewrap"><table class="plain"><thead><tr><th>${first}</th><th>Part Number</th><th>Qty Used</th><th>Jobs</th></tr></thead><tbody>${
+      rs.map(r => `<tr><td>${esc(firstOf(r))}</td><td>${esc(r.partNo)}</td><td>${r.qty}</td><td>${r.jobs.size}</td></tr>`).join("")
+    }</tbody><tfoot><tr><th colspan="2">Total</th><th>${sum(rs)}</th><th></th></tr></tfoot></table></div>`
+    : `<p class="sub">${empty}</p>`;
+
+  const period = sel.value === "all" ? "" : sel.value === "month" ? " in the past month" : " that week";
+  $("useSub").textContent = releases.length
+    ? `${inPeriod.length} released job${inPeriod.length === 1 ? "" : "s"}${period}. Reversed releases are left out.`
+    : "No jobs released yet.";
+  const none = releases.length ? "No parts match." : "Released jobs will show up here.";
+  $("useBody").innerHTML = table(box, "Category", r => r.category, none);
+  $("useHw").innerHTML = table(hw, "Description", r => r.description, inPeriod.length && !inPeriod.some(e => e.used) ? "These releases were made before hardware was logged." : none);
+
+  // Totals per week, newest first.
+  $("useWeeks").innerHTML = weeks.length
+    ? `<div class="tablewrap"><table class="plain"><thead><tr><th>Week</th><th>Jobs</th><th>Box Parts</th><th>Hardware</th></tr></thead><tbody>${
+      weeks.map(t => {
+        const ps = releases.filter(e => +weekStart(e.date) === t).flatMap(e => (e.used || e.parts).map(p => ({ ...p, job: e.job })));
+        const jobs = new Set(ps.map(p => p.job)).size, qty = hw => ps.filter(p => !!p.hardware === hw).reduce((n, p) => n + p.qty, 0);
+        return `<tr><td><a href="#parts-used" data-week="${t}">${esc(weekLabel(t))}</a></td><td>${jobs}</td><td>${qty(false)}</td><td>${qty(true)}</td></tr>`;
+      }).join("")}</tbody></table></div>`
+    : '<p class="sub">No weeks yet.</p>';
+}
+["useWeek", "useCat"].forEach(id => $(id).addEventListener("change", renderUsage));
+$("useSearch").addEventListener("input", renderUsage);
+$("useWeeks").addEventListener("click", e => { const a = e.target.closest("[data-week]"); if (a) { e.preventDefault(); $("useWeek").value = a.dataset.week; renderUsage(); } });
 
 async function loadLog() {
   try {
