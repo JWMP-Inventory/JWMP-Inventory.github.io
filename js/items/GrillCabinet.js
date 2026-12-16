@@ -76,7 +76,7 @@ class GrillCabinet extends Item {
   }
 
   boxParts() {
-    const { depth: d, height: h } = this, w = pad2(this.width);
+    const { depth: d, height: h } = this, w = pad2(this.width), fc = this.floorChannelSuffix();
     // Same box as a base, but the grill (GB) versions of each part.
     return inAssembly("Box Assembly", [
       part(`GBBA_${w}_${h}`, "Back"),
@@ -85,9 +85,9 @@ class GrillCabinet extends Item {
       part(`GBFL_${w}_${d}`, "Floor"),
       part(`GBHE_${w}_${d}`, "Header"),
       part(`GBHECH_${d}`, "Header Channel", this.width > 48 ? 2 : 1),
-      part(`GB${d}_3.5FLCH_LEFT`, "Left Floor Channel"),
-      part(`GB${d}_3.5FLCH_RIGHT`, "Right Floor Channel"),
-      ...(this.width >= 39 ? [part(`GB${d}_3.5FLCH_MIDDLE`, "Middle Floor Channel", this.floorChannelCount() - 2)] : []),
+      part(`GB${d}_3.5FLCH_LEFT${fc}`, "Left Floor Channel"),
+      part(`GB${d}_3.5FLCH_RIGHT${fc}`, "Right Floor Channel"),
+      ...(this.width >= 39 ? [part(`GB${d}_3.5FLCH_MIDDLE${fc}`, "Middle Floor Channel", this.floorChannelCount() - 2)] : []),
     ]);
   }
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 35 300 385" width="300" height="385">
+  <!-- 1100-304SS-FHSB21-1D-1FQDR-24-L: full height sink base, 21" W x 24" D,
+       1 left-swing door under a false quarter drawer front. Box drawn to scale, 10 px per inch. -->
+  <defs>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <!-- cabinet leg (angle bracket): front face, side face, 2 bolt holes -->
+    <g id="leg" stroke="#3a3f45" stroke-width="1" stroke-linejoin="round">
+      <rect x="0" y="0" width="15" height="30" fill="#f6f7f8"/>
+      <polygon points="15,0 20,0 20,28 15,30" fill="#cfd3d8"/>
+      <circle cx="7.5" cy="8" r="1.3" fill="#3a3f45" stroke="none"/>
+      <circle cx="7.5" cy="17" r="1.3" fill="#3a3f45" stroke="none"/>    </g>
+  </defs>
+
+  <!-- floor shadow -->
+  <ellipse cx="205" cy="408" rx="130" ry="8" fill="#000" opacity=".12" filter="url(#soft)"/>
+
+  <g stroke="#3a3f45" stroke-width="1" stroke-linejoin="round">
+    <!-- back leg, seen past the side (its top is hidden behind the side panel) -->
+    <use href="#leg" x="306" y="352"/>
+    <!-- top and right side (24" deep, oblique) -->
+    <polygon points="70,80 280,80 336,48 126,48" fill="#eceef0"/>
+    <polygon points="280,80 336,48 336,348 280,380" fill="#cfd3d8"/>
+    <!-- box front behind the fronts (shows as the reveal lines) -->
+    <rect x="70" y="80" width="210" height="300" fill="#3a3f45"/>
+    <!-- false quarter drawer front: 7.5" -->
+    <rect x="71" y="81" width="208" height="73" rx="1" fill="#f6f7f8" stroke="none"/>
+    <!-- door: 22.5", hinged on the left -->
+    <rect x="71" y="156" width="208" height="223" rx="1" fill="#f6f7f8" stroke="none"/>
+    <!-- handle: slim 6" bar on the latch (right) side -->
+    <rect x="262" y="166" width="4" height="60" rx="2" fill="#3a3f45" stroke="none"/>
+    <!-- front legs -->
+    <use href="#leg" x="78" y="380"/>
+    <use href="#leg" x="252" y="380"/>
+  </g>
+  <!-- faint highlight along the top front edge -->
+  <line x1="71" y1="81.5" x2="279" y2="81.5" stroke="#fff" stroke-width="1"/>
+</svg>

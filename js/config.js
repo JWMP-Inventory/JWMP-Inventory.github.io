@@ -6,6 +6,7 @@ const DOOR_STYLES = ["Slab", "Integrated", "Shaker", "Beveled Shaker", "Thin Rai
 const STYLE_CODES = { "Thin Rail Shaker": "TRS", "Integrated": "INT", "Beveled Shaker": "AP" };
 // Handle style code in handle part numbers (only 6IC for now), and door styles that get no handles.
 const HANDLE_STYLE = "6IC";
+const NO_HANDLE_CODE = "0IC"; // used instead of 6IC when a line is set to No handles
 const NO_HANDLE_STYLES = ["Integrated", "No Doors"];
 // Finish: value is the finish part number (stainless has none), label is what the dropdown shows.
 const STAINLESS = "#4 Stainless Steel";
@@ -49,11 +50,11 @@ const drawerFrontWeight = (w, h) => 0.016 * w * h;
 const SHELF_COUNTS =[0, 1, 2, 3, 4];
 const STANDARD_DEPTHS = [24, 28, 32];
 const WALL_DEPTHS = [13, 24];
-const STANDARD_HEIGHTS = [{ value: 30, label: "30 (ADA)" }, { value: 34.5, label: "34.5" }];
+const STANDARD_HEIGHTS = [{ value: 30, label: "30 (ADA)" }, { value: 32.5, label: "32.5 (Old ADA)" }, { value: 34.5, label: "34.5" }];
 
 // Every configurable property an item can have (qty is handled separately).
-const FIELD_KEYS = ["location", "subtype", "swing", "drawer", "shelves", "floorBracket", "width", "depth", "height", "grillWidth", "grillDepth", "grillHeight", "trimHeight", "gf5Width", "door", "finish"];
-const FIELD_LABELS = { qty: "quantity", location: "location (indoor/outdoor)", subtype: "subtype", swing: "swing", drawer: "drawer option", shelves: "number of shelves", floorBracket: "floor bracket", width: "width", depth: "depth", height: "height", grillWidth: "trim width", grillDepth: "trim depth", grillHeight: "trim height", trimHeight: "GF4 height", gf5Width: "GF5 width", door: "door style", finish: "finish" };
+const FIELD_KEYS = ["location", "subtype", "swing", "drawer", "shelves", "floorBracket", "width", "depth", "height", "grillWidth", "grillDepth", "grillHeight", "trimHeight", "gf5Width", "door", "noHandles", "finish"];
+const FIELD_LABELS = { qty: "quantity", location: "location (indoor/outdoor)", subtype: "subtype", swing: "swing", drawer: "drawer option", shelves: "number of shelves", floorBracket: "floor bracket", width: "width", depth: "depth", height: "height", grillWidth: "trim width", grillDepth: "trim depth", grillHeight: "trim height", trimHeight: "GF4 height", gf5Width: "GF5 width", door: "door style", noHandles: "no handles", finish: "finish" };
 const NUMERIC_KEYS = ["qty", "shelves", "width", "depth", "height", "grillWidth", "grillDepth", "grillHeight", "trimHeight", "gf5Width"];
 
 // Steel types accepted in SKUs (e.g. 1200-316SS-...). Items default to 304SS.

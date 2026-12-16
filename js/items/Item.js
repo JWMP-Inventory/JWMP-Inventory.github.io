@@ -26,6 +26,7 @@ class Item {
     this.trimHeight = "";
     this.gf5Width = "";
     this.door = "";
+    this.noHandles = ""; // true: door parts use 0IC instead of 6IC and no handle hardware
     this.finish = "";
     this.notes = "";    // free text, printed as Special Instructions on the BOM sheet
     this.steel = "304SS"; // set from the SKU (304SS or 316SS); no field for it
@@ -52,8 +53,34 @@ class Item {
       trimHeight: NONE,
       gf5Width: NONE,
       door: selectField(DOOR_STYLES, { default: "Slab" }),
+      noHandles: toggleField(),
       finish: selectField(FINISHES, { default: STAINLESS }),
     };
+  }
+
+  /** ADA (30) or Old ADA (32.5). Both use the A SKUs. */
+  isAda() {
+    return this.height === 30 || this.isOldAda();
+  }
+
+  /** Old ADA: 32.5 box and hinge channels, _ADA floor channels, 28" pilasters, doors 2" shorter, 4.5" legs. */
+  isOldAda() {
+    return this.height === 32.5;
+  }
+
+  /** Added to floor channel part numbers. */
+  floorChannelSuffix() {
+    return this.isOldAda() ? "_ADA" : "";
+  }
+
+  /** Height in pilaster part numbers, e.g. RPP_30 or RPP_28. */
+  pilasterPrefix() {
+    return this.isOldAda() ? "RPP_28" : "RPP_30";
+  }
+
+  /** Handle code at the end of door part numbers: 6IC, or 0IC with No handles. */
+  handleCode() {
+    return this.noHandles === true ? NO_HANDLE_CODE : HANDLE_STYLE;
   }
 
   /** Clears or resets any value that is not allowed by the current options. */
@@ -92,6 +119,7 @@ class Item {
     const dims = [this.width && `${this.width}W`, this.depth && `${this.depth}D`, this.height && `${this.height}H`].filter(Boolean).join(" × ");
     return [
       this.location, this.constructor.label, this.subtype, this.swing && `${this.swing} swing`, dims, this.door,
+      this.noHandles === true && "No handles",
       this.drawer && this.drawer !== "None" ? this.drawer : "",
       this.shelves !== "" && `${this.shelves} ${this.shelves === 1 ? "shelf" : "shelves"}`,
       this.floorBracket === true && "Floor bracket",
@@ -138,7 +166,7 @@ class Item {
 
   /** Box Assembly shared by base-style cabinets. h is the height used in the part numbers. */
   boxParts(h = this.height) {
-    const w = pad2(this.width), d = this.depth;
+    const w = pad2(this.width), d = this.depth, fc = this.floorChannelSuffix();
     return inAssembly("Box Assembly", [
       part(`BA_${w}_${h}`, "Back"),
       part(`LHS_${d}_${h}`, "Left Side"),
@@ -146,9 +174,9 @@ class Item {
       part(`FL_${w}_${d}`, "Floor"),
       part(`HE_${w}_${d}`, "Header"),
       part(`HECH_${d}`, "Header Channel"),
-      part(`${d}_3.5FLCH_LEFT`, "Left Floor Channel"),
-      part(`${d}_3.5FLCH_RIGHT`, "Right Floor Channel"),
-      ...(this.width >= 39 ? [part(`${d}_3.5FLCH_MIDDLE`, "Middle Floor Channel")] : []),
+      part(`${d}_3.5FLCH_LEFT${fc}`, "Left Floor Channel"),
+      part(`${d}_3.5FLCH_RIGHT${fc}`, "Right Floor Channel"),
+      ...(this.width >= 39 ? [part(`${d}_3.5FLCH_MIDDLE${fc}`, "Middle Floor Channel")] : []),
       ...this.hingeChannelParts(h),
     ]);
   }
@@ -170,15 +198,15 @@ class Item {
 
   /** The four pilasters (no assembly; callers group them). */
   pilasterParts() {
-    const pc = this.pilasterCode(), loc = this.location.toUpperCase();
+    const rpp = this.pilasterPrefix(), pc = this.pilasterCode(), loc = this.location.toUpperCase();
     // Adjustable shelf pilasters have no location or _UNIVERSAL: RPP_30_ADJSH, RPP_30_ADJSH_REAR.
     const adj = pc === "ADJSH";
     const front = adj ? "" : `_${loc}`, rear = adj ? "REAR" : "REAR_UNIVERSAL";
     return [
-      part(`RPP_30_${pc}${front}`, "Front Left Pilaster"),
-      part(`RPP_30_R_${pc}${front}`, "Front Right Pilaster"),
-      part(`RPP_30_${pc}_${rear}`, "Rear Left Pilaster"),
-      part(`RPP_30_R_${pc}_${rear}`, "Rear Right Pilaster"),
+      part(`${rpp}_${pc}${front}`, "Front Left Pilaster"),
+      part(`${rpp}_R_${pc}${front}`, "Front Right Pilaster"),
+      part(`${rpp}_${pc}_${rear}`, "Rear Left Pilaster"),
+      part(`${rpp}_R_${pc}_${rear}`, "Rear Right Pilaster"),
     ];
   }
 
@@ -212,13 +240,18 @@ class Item {
   }
 
   /** Finished drawer front and rear (plus inner panel for TRS) for one drawer or false drawer. None with No Doors. */
-  drawerFrontParts(w, h) {
+  // Real drawers carry the handle code at the end (_6IC, or _0IC with No handles), like doors; Integrated has none.
+  // False drawer fronts (falseFront true) have no handle, so they always get _0IC.
+  drawerFrontParts(w, h, falseFront = false) {
     if (this.door === "No Doors") return [];
-    const style = this.styleCode(), code = this.frontCode("ULBDRW", w, h);
+    const style = this.styleCode();
     if (style === "AP") return this.beveledParts("ULBDRW", w, h);
+    const noHandle = falseFront || this.noHandles === true;
+    const code = this.frontCode("ULBDRW", w, h);
+    const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${noHandle ? NO_HANDLE_CODE : this.handleCode()}`;
     return [
-      part(`${code}_DF`, "Finished Drawer Front", 1, this.frontBldg()),
-      part(`${code}_DB`, "Finished Drawer Rear", 1, this.frontBldg()),
+      part(`${code}_DF${handle}`, "Finished Drawer Front", 1, this.frontBldg()),
+      part(`${code}_DB${handle}`, "Finished Drawer Rear", 1, this.frontBldg()),
       ...(style === "TRS" ? [part(`ULBDRW_TRS_${pad2(w)}_${h}_TRSIP`, "TRS Inner Panel for Drawers")] : []),
     ];
   }
@@ -247,7 +280,7 @@ class Item {
     const doors = this.doorCount();
     const fronts = doors + this.drawers().length;
     const legs = this.floorChannelCount() * 2;
-    const handles = NO_HANDLE_STYLES.includes(this.door) ? 0 : fronts;
+    const handles = NO_HANDLE_STYLES.includes(this.door) || this.noHandles === true ? 0 : fronts;
     // Outdoor hinged doors: 2 mag plates per cabinet, single or double door style.
     // Listed with the shelves and pilasters on the main BOM, not under Hardware.
     const magPlates = doors && this.hasHinges() && this.location === "Outdoor"
@@ -264,7 +297,7 @@ class Item {
       part("SCREW_10", "#10 Screw", 0),
       part("SCREW_8", "#8 Screw", 0),
       part("SCREW_.25_20", "1/4-20 Screw", legs * 4),
-      // 2 legs per floor channel: 4.5" for full height, 2.5" for ADA.
+      // 2 legs per floor channel: 4.5" for full height and Old ADA, 2.5" for ADA.
       ...(legs ? [part(`CAB_LEG_${this.height === 30 ? "2.5" : "4.5"}`, "Cabinet Leg", legs)] : []),
       ...(handles ? [
         part("CAP_STEM", "Handle Stem", handles * 2, "505"),
@@ -319,14 +352,20 @@ class Item {
   gasketLength() {
     const doors = this.doorCount(), drawerW = this.drawerWidth();
     const doorTotal = doors ? doors * 2 * (this.width / doors + this.doorHeight()) : 0;
-    const drawerTotal = this.drawers().reduce((sum, s) => sum + 2 * (drawerW + DRAWER_HEIGHTS[s]), doorTotal);
-    // False drawer fronts span the full cabinet width.
-    return this.falseDrawers().reduce((sum, s) => sum + 2 * (this.width + DRAWER_HEIGHTS[s]), drawerTotal);
+    const drawerTotal = this.drawers().reduce((sum, s) => sum + 2 * (drawerW + this.drawerHeight(s)), doorTotal);
+    // False drawer fronts split the cabinet width (full width for one).
+    const fakes = this.falseDrawers(), fw = this.width / (fakes.length || 1);
+    return fakes.reduce((sum, s) => sum + 2 * (fw + DRAWER_HEIGHTS[s]), drawerTotal);
   }
 
   /** False drawer fronts on one unit, as DRAWER_HEIGHTS keys. Override per type. */
   falseDrawers() {
     return [];
+  }
+
+  /** Height used in drawer part numbers, for a DRAWER_HEIGHTS key. Override when it varies. */
+  drawerHeight(size) {
+    return DRAWER_HEIGHTS[size];
   }
 
   /** Width used in drawer part numbers. Override when drawers sit side by side. */
@@ -350,12 +389,13 @@ class Item {
     const counts = {};
     for (const s of sizes) counts[s] = (counts[s] || 0) + 1;
     for (const [size, n] of Object.entries(counts)) {
-      const h = DRAWER_HEIGHTS[size];
+      const h = this.drawerHeight(size);
       parts.push(...inAssembly(`${size} Drawer Assembly`, [
-        part(`ULDRW_${w}_${h}_FRONT`, "Drawer Front"),
-        part(`ULDRW_${w}_${h}_REAR`, "Drawer Rear"),
-        part(`ULDRW_${w}_${dd}_BOTTOM`, "Drawer Bottom"),
-        part(`ULDRW${h}_${dd}_SIDE`, "Drawer Outer Side", 2), // no _ after ULDRW, e.g. ULDRW7.5_21_SIDE
+        // No _ after ULDRW on any box part, e.g. ULDRW21_7.5_FRONT, ULDRW7.5_21_SIDE
+        part(`ULDRW${w}_${h}_FRONT`, "Drawer Front"),
+        part(`ULDRW${w}_${h}_REAR`, "Drawer Rear"),
+        part(`ULDRW${w}_${dd}_BOTTOM`, "Drawer Bottom"),
+        part(`ULDRW${h}_${dd}_SIDE`, "Drawer Outer Side", 2),
         part(`ULDRW${h}_${dd}_BODY`, "Drawer Inner Side", 2),
         ...this.drawerFrontParts(w, h),
       ].map(p => ({ ...p, qty: p.qty * n })), n));

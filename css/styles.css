@@ -52,7 +52,16 @@ select option{background:var(--panel);color:var(--text)}
 #rows td.notes{min-width:220px}
 #rows td.notes textarea{font:inherit;font-size:14px;padding-top:7px;padding-bottom:7px;min-height:37px}
 #rows td.q{min-width:72px}
-#rows td.ln{min-width:72px}
+#rows td.ln{min-width:96px;white-space:nowrap}
+#rows td.ln input{display:inline-block;width:calc(100% - 18px)}
+/* Number boxes in the items table: no spin arrows and less padding, so the numbers have room. */
+#rows input[type=number]{padding-left:8px;padding-right:8px;-moz-appearance:textfield;appearance:textfield}
+#rows input[type=number]::-webkit-inner-spin-button,#rows input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.grip{display:inline-block;width:16px;cursor:grab;color:var(--muted);user-select:none;font-size:15px;line-height:1;vertical-align:middle}
+.grip:active{cursor:grabbing}
+#rows tr.dragging{opacity:.4}
+#rows tr.drop-before td{box-shadow:inset 0 3px 0 var(--accent)}
+#rows tr.drop-after td{box-shadow:inset 0 -3px 0 var(--accent)}
 #rows td.na,#rows td.tog{padding-top:13px}
 .invalid{border-color:var(--err)}
 .err{color:var(--err);font-size:13px;margin-top:4px}
@@ -63,7 +72,7 @@ thead th{background:var(--accent);color:#fff;text-align:left;font-size:13px;padd
 thead th:first-child{border-radius:10px 0 0 10px;padding-left:14px}
 thead th:last-child{border-radius:0 10px 10px 0}
 tbody td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-td.ln{width:76px}
+td.ln{width:96px}
 td.q{width:76px}
 td.tog{text-align:center;padding-top:14px}
 td.tog input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
@@ -101,6 +110,9 @@ table.plain th{background:var(--panel2);color:var(--muted);border-radius:0!impor
 .toast.show{opacity:1}
 /* ---------- printable BOM sheets (always black on white) ---------- */
 #sheets:not(.empty){display:flex;flex-direction:column;gap:20px;overflow-x:auto}
+#ftBody{overflow-x:auto;margin-top:14px}
+#ftBody .dims ~ :not(.sheet-logo){display:none} /* FT sheets: nothing below width/depth/height except the logo */
+#ftBody .sheet-logo{margin-bottom:0} /* FT sheets: logo sits inside the page margin */
 .sheet{flex:none;margin:0 auto;width:11in;height:8.5in;padding:.4in;background:#fff;color:#000;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:.35in;overflow:hidden;
   font:11px/1.3 "Segoe UI",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet h2{font-size:17px;text-align:center;margin:0 0 4px}
@@ -140,7 +152,11 @@ table.plain th{background:var(--panel2);color:var(--muted);border-radius:0!impor
   header,.page-foot,.toast{display:none!important}
   main{padding:0;max-width:none}
   /* BOM sheets (Print BOMs page) */
-  body:not(.print-tally) .view:not(#v-print),#v-print .head{display:none!important}
+  body:not(.print-tally):not(.print-ft) .view:not(#v-print),#v-print .head{display:none!important}
+  /* FT BOMS tab: just its sheet (Print BOM button) */
+  body.print-ft .view:not(#v-ft-boms),body.print-ft #v-ft-boms .head,body.print-ft #ftType{display:none!important}
+  body.print-ft #v-ft-boms,body.print-ft #v-ft-boms .card{display:block;border:0;padding:0;margin:0;background:#fff}
+  body.print-ft #ftBody{overflow:visible;margin:0} /* no top margin, or the sheet spills onto a blank 2nd page */
   #sheets:not(.empty){display:block;overflow:visible}
   .sheet{border:0;break-after:page}
   .sheet:last-child{break-after:auto}
@@ -155,11 +171,20 @@ table.plain th{background:var(--panel2);color:var(--muted);border-radius:0!impor
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* Release job / reverse preview */
-#relDlg{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel);color:var(--text)}
-#relDlg::backdrop{background:rgba(0,0,0,.45)}
-#relDlg h2{margin:0 0 4px}
-#relDlg .tablewrap{max-height:55vh;overflow:auto;margin:12px 0}
-#relDlg .actions{display:flex;justify-content:flex-end;gap:8px}
+#relDlg,#dxfDlg{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel);color:var(--text)}
+#relDlg::backdrop,#dxfDlg::backdrop{background:rgba(0,0,0,.45)}
+#relDlg h2,#dxfDlg h2{margin:0 0 4px}
+#relDlg .tablewrap,#dxfDlg .tablewrap{max-height:45vh;overflow:auto;margin:12px 0}
+#relDlg .actions,#dxfDlg .actions{display:flex;justify-content:flex-end;gap:8px}
+.dxf-folders{display:grid;gap:8px;margin:12px 0}
+.dxf-folders div{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:10px}
+.dxf-folders span{color:var(--muted)}
+.dxf-folders .dxf-manual{margin:0}
+#dxfDlg tr.bad td{color:var(--err)}
+.dxf-manual{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:fit-content;margin:4px 0 12px;cursor:pointer;white-space:nowrap}
+.dxf-manual input{width:16px;height:16px;flex:none;margin:0;padding:0}
+#dxfList td:nth-child(-n+3){width:40px}
+#dxfList tr.hdr td{font-weight:700;color:var(--muted)}
 #relProblems{margin:10px 0;padding-left:20px}
 #relDlg tr.bad td{color:var(--err);font-weight:600}
 #syncOn span,#syncWho{color:var(--muted)}

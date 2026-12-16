@@ -9,16 +9,17 @@ class Base extends Item {
       subtype: selectField(["Single Door", "Double Door"], { default: "Single Door" }),
       swing: single ? selectField(["Left", "Right"]) : NONE,
       // Double doors can have 2 drawers side by side.
-      drawer: drawerField(["None", "Quarter Drawer", "Third Drawer", ...(single ? [] : ["2 Quarter Drawers", "2 Third Drawers"])]),
+      drawer: drawerField(["None", "Quarter Drawer", "Third Drawer", ...(single ? [] : ["2 Quarter Drawers", "2 Third Drawers", "False Quarter Drawer"])]),
       // 1 shelf by default with a drawer (or false drawer), else 2.
       shelves: selectField(SHELF_COUNTS, { default: this.drawer && this.drawer !== "None" ? 1 : 2 }),
       floorBracket: toggleField(),
-      width: selectField(single ? range(9, 24, 3) : range(24, 48, 3)),
+      // Double doors start at 24", plus 21" for ADA bases (not sink bases).
+      width: selectField(single ? range(9, 24, 3) : range(this.isAda() && this.type === "base" ? 21 : 24, 48, 3)),
     };
   }
 
   // SKU: [location]-304SS-[F|A]H[skuKind][width]-[1D|2D][-drawer]-[depth][-swing, single door only]
-  // F = full height (34.5), A = ADA (30). Drawer is e.g. 1QDR, 2QDR, or 1FQDR for a false quarter drawer.
+  // F = full height (34.5), A = ADA (30, or 32.5 Old ADA; A SKUs load as 30). Drawer is e.g. 1QDR, 2QDR, or 1FQDR for a false quarter drawer.
   static skuKind = "B";
 
   static fromSku(sku) {
@@ -31,7 +32,8 @@ class Base extends Item {
       location: keyOf(LOCATION_CODES, loc),
       subtype: doors === "1" ? "Single Door" : "Double Door",
       swing: { L: "Left", R: "Right" }[swing] || "",
-      drawer: !drawerCode ? "None" : fake ? `False ${size} Drawer` : drawerCount === "2" ? `2 ${size} Drawers` : `${size} Drawer`,
+      drawer: !drawerCode ? "None" : fake ? (drawerCount === "2" ? `2 False ${size} Drawers` : `False ${size} Drawer`)
+        : drawerCount === "2" ? `2 ${size} Drawers` : `${size} Drawer`,
       width: +width, depth: +depth, height: ht === "A" ? 30 : 34.5,
     };
   }
@@ -48,7 +50,8 @@ class Base extends Item {
       ? [this.door === "Integrated" ? "FHB-2D-2QDR-INT" : "FHB36-2D-2QDR-HECH"] : [];
     // 2 door, no drawer: images come in 6" steps (FHB30-2D-HECH), each also used for the width 3" below it.
     const sized = this.subtype === "Double Door" && !d.length
-      ? [`${this.height === 30 ? "A" : "F"}HB${this.width % 6 ? this.width + 3 : this.width}-2D-HECH`] : [];
+      ? [`${this.isAda() ? "A" : "F"}HB${this.width % 6 ? this.width + 3 : this.width}-2D-HECH`,
+        ...(this.width === 21 ? ["FHB24-2D-HECH"] : [])] : []; // 21" (ADA only) uses the 24" picture
     // Full height 1 door, 21" or less, no drawer or a quarter drawer: FHB21-1D-L / FHB21-1D-1QDR-R.
     const small = this.subtype === "Single Door" && this.width <= 21 && this.height === 34.5 && this.swing
       && ["None", "Quarter Drawer"].includes(this.drawer) ? [`FHB21-1D${drawer}${swing}`] : [];
@@ -60,11 +63,11 @@ class Base extends Item {
 
   sku() {
     const single = this.subtype === "Single Door", drawers = this.drawers();
-    const fake = this.drawer.match(/^False (Quarter|Third) Drawer$/);
-    const drawer = fake ? `1F${DRAWER_CODES[fake[1]]}` : drawers.length && `${drawers.length}${DRAWER_CODES[drawers[0]]}`;
+    const fake = this.falseDrawers();
+    const drawer = fake.length ? `${fake.length}F${DRAWER_CODES[fake[0]]}` :drawers.length && `${drawers.length}${DRAWER_CODES[drawers[0]]}`;
     return [
       LOCATION_CODES[this.location], this.steel,
-      `${this.height === 30 ? "A" : "F"}H${this.constructor.skuKind}` + String(this.width).padStart(2, "0"),
+      `${this.isAda() ? "A" : "F"}H${this.constructor.skuKind}` + String(this.width).padStart(2, "0"),
       single ? "1D" : "2D", drawer, this.depth, single && this.swing[0],
     ].filter(Boolean).join("-");
   }
@@ -82,8 +85,8 @@ class Base extends Item {
           part("RPPSH_BRKT_R", "Right Shelf Bracket", this.shelves * 2),
         ] : []),
         ...(this.floorBracket ? [part(`FLBRKT_${d}`, "Floor Bracket")] : []),
-        // One full-width divide under the drawer(s): QDR, TDR, 2QDR or 2TDR, indoor and outdoor. None for false drawers.
-        ...(this.drawers().length ? [part(`DIV_${pad2(w)}_UNIVERSAL`, "Drawer Divide")] : []),
+        // One full-width divide under the drawer(s): QDR, TDR, 2QDR or 2TDR, outdoor (1200) only. None for false drawers.
+        ...(this.drawers().length && this.location !== "Indoor" ? [part(`DIV_${pad2(w)}_UNIVERSAL`, "Drawer Divide")] : []),
       ]),
     ];
     parts.push(...this.drawerParts(), ...this.falseDrawerParts());
@@ -113,18 +116,23 @@ class Base extends Item {
     return m ? Array(Number(m[1] || 1)).fill(m[2]) : [];
   }
 
+  /** "False Quarter Drawer" -> ["Quarter"], "2 False Quarter Drawers" -> ["Quarter", "Quarter"] (side by side). */
   falseDrawers() {
-    const m = this.drawer.match(/^False (Quarter|Third) Drawer$/);
-    return m ? [m[1]] : [];
+    const m = this.drawer.match(/^(?:(2) )?False (Quarter|Third) Drawers?$/);
+    return m ? Array(Number(m[1] || 1)).fill(m[2]) : [];
   }
 
-  /** A false drawer has a finished front and a mounting assembly, but no drawer box. */
+  /**
+   * A false drawer has a finished front and a mounting assembly, but no drawer box.
+   * 2 side by side: 2 fronts at half the width each; the mounting assembly stays one full-width bar and 2 brackets.
+   */
   falseDrawerParts() {
-    const size = this.falseDrawers()[0];
+    const fakes = this.falseDrawers(), size = fakes[0];
     if (!size) return [];
-    const w = this.width;
+    const w = this.width, n = fakes.length;
+    const fronts = this.drawerFrontParts(w / n, DRAWER_HEIGHTS[size], true).map(p => ({ ...p, qty: p.qty * n }));
     return [
-      ...inAssembly(`False ${size} Drawer Assembly`, this.drawerFrontParts(w, DRAWER_HEIGHTS[size]), 1),
+      ...inAssembly(`${n > 1 ? `${n} ` : ""}False ${size} Drawer${n > 1 ? "s" : ""} Assembly`, fronts, 1),
       ...inAssembly("False Drawer Mounting Assembly", [
         part(`ULBFD_RG_BAR_${pad2(w)}`, "Mounting Bar"),
         part(`ULBFD_BRKT_${size.toUpperCase()}`, "False Drawer Bracket", 2),
@@ -137,7 +145,7 @@ class Base extends Item {
     return {
       "Quarter Drawer": "QTR_DRAWER_DR", "2 Quarter Drawers": "QTR_DRAWER_DR",
       "Third Drawer": "TDR_DRAWER_DR", "2 Third Drawers": "TDR_DRAWER_DR",
-      "False Quarter Drawer": "FALSE_QTR_DR", "False Third Drawer": "FALSE_TDR_DR",
+      "False Quarter Drawer": "FALSE_QTR_DR", "2 False Quarter Drawers": "FALSE_QTR_DR", "False Third Drawer": "FALSE_TDR_DR",
     }[this.drawer] || "DR";
   }
 
@@ -159,9 +167,10 @@ class Base extends Item {
 
   /** Door height shrinks to make room for a drawer (or false drawer) front above it. */
   doorHeight() {
-    if (this.drawer.includes("Quarter")) return 22.5;
-    if (this.drawer.includes("Third")) return 20;
-    return 30;
+    const full = this.isOldAda() ? 28 : 30;
+    if (this.drawer.includes("Quarter")) return full - 7.5;
+    if (this.drawer.includes("Third")) return full - 10;
+    return full;
   }
 
   /** Front and back panel for one door. swing is "Left" or "Right". */
@@ -169,7 +178,7 @@ class Base extends Item {
     const style = this.styleCode();
     if (style === "AP") return inAssembly(`${swing} Door Assembly`, this.beveledParts(`ULB${swing[0]}D`, width, this.doorHeight()), 1);
     // Doors with handles carry the handle style at the end, e.g. ULBLD_SLAB_09_30_DF_6IC.
-    const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${HANDLE_STYLE}`;
+    const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${this.handleCode()}`;
     const code = this.frontCode(`ULB${swing[0]}D`, width, this.doorHeight());
     const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, this.frontBldg()), part(`${code}_DB${handle}`, `${swing} Door Back`, 1, this.frontBldg())];
     if (style === "TRS") parts.push(part(`ULB${swing[0]}D_TRS_${pad2(width)}_TRSIP`, "TRS Inner Panel for Doors"));

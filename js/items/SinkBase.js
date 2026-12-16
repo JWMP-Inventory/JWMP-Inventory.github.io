@@ -4,11 +4,12 @@ class SinkBase extends Base {
   static label = "Sink Base";
 
   fields() {
+    const single = this.subtype === "Single Door";
     return {
       ...super.fields(),
       shelves: selectField(SHELF_COUNTS, { default: 0 }),
-      // Sink bases never get functional drawers, only false drawer fronts.
-      drawer: drawerField(["None", "False Quarter Drawer", "False Third Drawer"]),
+      // Sink bases never get functional drawers, only false drawer fronts (2 side by side on double doors).
+      drawer: drawerField(["None", "False Quarter Drawer", "False Third Drawer", ...(single ? [] : ["2 False Quarter Drawers"])]),
     };
   }
 
@@ -17,7 +18,7 @@ class SinkBase extends Base {
   // A sink base SKU with a functional drawer (e.g. -1QDR) isn't valid.
   static fromSku(sku) {
     const r = super.fromSku(sku);
-    return r && (r.drawer === "None" || r.drawer.startsWith("False")) ? r : null;
+    return r && (r.drawer === "None" || r.drawer.includes("False")) ? r : null;
   }
 
   defaultImage() {
@@ -30,6 +31,6 @@ class SinkBase extends Base {
 
   // Same parts as Base, minus the pilasters and header channel.
   parts() {
-    return super.parts().filter(p => !p.partNo.startsWith("RPP_30_") && !p.partNo.startsWith("HECH_"));
+    return super.parts().filter(p => !/^RPP_(28|30)_/.test(p.partNo) && !p.partNo.startsWith("HECH_"));
   }
 }

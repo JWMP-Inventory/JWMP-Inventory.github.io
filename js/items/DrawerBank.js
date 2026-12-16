@@ -59,14 +59,14 @@ class DrawerBank extends Item {
   sku() {
     return [
       LOCATION_CODES[this.location], this.steel,
-      `${this.drawers().length}${this.height === 30 ? "A" : ""}DB${String(this.width).padStart(2, "0")}`,
+      `${this.drawers().length}${this.isAda() ? "A" : ""}DB${String(this.width).padStart(2, "0")}`,
       ...this.drawerCodes(), this.depth,
     ].join("-");
   }
 
   parts() {
     return [
-      ...this.boxParts(34.5), // ADA drawer banks use the same parts as full height
+      ...this.boxParts(this.isOldAda() ? 32.5 : 34.5), // ADA (30) drawer banks use the same parts as full height
       ...inAssembly(HARDWARE_ASSEMBLY, [
         ...this.pilasterParts(),
         ...(this.floorBracket ? [part(`FLBRKT_${this.depth}`, "Floor Bracket")] : []),
@@ -80,6 +80,12 @@ class DrawerBank extends Item {
 
   drawers() {
     return DrawerBank.LAYOUTS[this.subtype] || [];
+  }
+
+  /** Old ADA: drawers shrink evenly to total 28" instead of 30": 7, 9.33, 10.5 and 14. */
+  drawerHeight(size) {
+    const h = super.drawerHeight(size);
+    return this.isOldAda() ? Math.round(h * 28 / 30 * 100) / 100 : h;
   }
 
   /** ["Quarter", "Quarter", "Half"] -> ["2QDR", "1HDR"] */

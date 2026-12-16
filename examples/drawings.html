@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cabinet drawing examples</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;background:#fff;color:#222;margin:24px}
+  .grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+  figure{margin:0;text-align:center}
+  figure svg{display:block;margin:auto;height:auto;width:auto;max-height:340px;max-width:420px}
+  figcaption{font-size:13px;margin-top:8px;color:#555}
+  figcaption b{display:block;color:#222}
+</style></head>
+<body>
+<h2>Cabinet drawing examples</h2>
+<div class="grid" id="grid"></div>
+<script src="../js/drawing.js"></script>
+<script>
+const Q = 7.5, T = 10, TE = 11.25;
+const examples = [
+  ["FHSB21-1D-1FQDR-24-L", "Sink base, false quarter drawer, left swing",
+    { w: 21, h: 30, d: 24, rows: [{ h: Q, cols: [{ kind: "false" }] }, { h: 30 - Q, cols: [{ kind: "door", swing: "L" }] }] }],
+  ["FHB36-2D-2QDR-24", "Base, 2 doors, 2 quarter drawers",
+    { w: 36, h: 30, d: 24, headerChannel: true, rows: [{ h: Q, cols: [{ kind: "drawer" }, { kind: "drawer" }] }, { h: 30 - Q, cols: [{ kind: "door", swing: "L" }, { kind: "door", swing: "R" }] }] }],
+  ["FHB42-2D-24", "Base, 2 doors, no drawer (3 legs at 39\" and up)",
+    { w: 42, h: 30, d: 24, legs: 3, headerChannel: true, rows: [{ h: 30, cols: [{ kind: "door", swing: "L" }, { kind: "door", swing: "R" }] }] }],
+  ["Drawer bank 24", "1 quarter and 2 three-eighths drawers",
+    { w: 24, h: 30, d: 24, rows: [{ h: Q, cols: [{ kind: "drawer" }] }, { h: TE, cols: [{ kind: "drawer" }] }, { h: TE, cols: [{ kind: "drawer" }] }] }],
+  ["FHB15-1D-1QDR-24-R", "Base, quarter drawer, right swing, No handles",
+    { w: 15, h: 30, d: 24, rows: [{ h: Q, cols: [{ kind: "drawer", handle: false }] }, { h: 30 - Q, cols: [{ kind: "door", swing: "R", handle: false }] }] }],
+  ["Wall 30 x 30 x 12", "Wall cabinet, 2 doors",
+    { w: 30, h: 30, d: 12, legs: 0, wall: true, rows: [{ h: 30, cols: [{ kind: "door", swing: "L" }, { kind: "door", swing: "R" }] }] }],
+];
+document.getElementById("grid").innerHTML = examples.map(([sku, text, o]) =>
+  `<figure>${drawCabinet(o)}<figcaption><b>${sku}</b>${text}</figcaption></figure>`).join("");
+</script>
+</body></html>

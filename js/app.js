@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const STORE_KEY = "bom-generator-draft-v2";
-const COLUMNS = [["location", "Indoor/Outdoor"], ["subtype", "Subtype"], ["swing", "Swing"], ["drawer", "Drawer"], ["shelves", "Shelves"], ["floorBracket", "Floor bracket"],["width", "Width"], ["depth", "Depth"], ["height", "Height"], ["grillWidth", "Trim width"], ["grillDepth", "Trim depth"], ["grillHeight", "Trim height"], ["trimHeight", "GF4 height"], ["gf5Width", "GF5 width"],["door", "Door style"], ["finish", "Finish"]];
+const COLUMNS = [["location", "Indoor/Outdoor"], ["subtype", "Subtype"], ["swing", "Swing"], ["drawer", "Drawer"], ["shelves", "Shelves"], ["floorBracket", "Floor bracket"],["width", "Width"], ["depth", "Depth"], ["height", "Height"], ["grillWidth", "Trim width"], ["grillDepth", "Trim depth"], ["grillHeight", "Trim height"], ["trimHeight", "GF4 height"], ["gf5Width", "GF5 width"],["door", "Door style"], ["noHandles", "No handles"], ["finish", "Finish"]];
 let items = [];
 let errorMap = {}; // { rowIndex: { field: message } }
 
@@ -52,8 +52,8 @@ function rowHTML(item, i) {
   const errs = errorMap[i] || {};
   const fields = item.fields();
   const types = ItemRegistry.all.map(c => `<option value="${c.type}"${c.type === item.type ? " selected" : ""}>${esc(c.label)}</option>`).join("");
-  return `<tr>
-    <td class="ln"><input type="number" min="1" step="1" data-i="${i}" data-k="line" aria-label="Line number for row ${i + 1}" class="${errs.line ? "invalid" : ""}" ${errs.line ? `title="${esc(errs.line)}"` : ""} value="${item.line}"></td>
+  return `<tr data-row="${i}">
+    <td class="ln"><span class="grip" draggable="true" data-drag="${i}" title="Drag to reorder" aria-hidden="true">⠿</span><input type="number" min="1" step="1" data-i="${i}" data-k="line" aria-label="Line number for row ${i + 1}" class="${errs.line ? "invalid" : ""}" ${errs.line ? `title="${esc(errs.line)}"` : ""} value="${item.line}"></td>
     <td ${fitWidth(ItemRegistry.all.map(c => c.label))}><select data-i="${i}" data-k="type" aria-label="Item type for line ${i + 1}">${types}</select></td>
     <td class="q"><input type="number" min="1" step="1" data-i="${i}" data-k="qty" aria-label="Quantity for line ${i + 1}" class="${errs.qty ? "invalid" : ""}" ${errs.qty ? `title="${esc(errs.qty)}"` : ""} value="${item.qty}"></td>
     ${COLUMNS.map(([k, l]) => fieldCell(item, i, k, l, fields[k], errs[k])).join("")}
@@ -65,7 +65,7 @@ function rowHTML(item, i) {
 function render(focus) {
   $("rows").innerHTML = items.length
     ? items.map(rowHTML).join("")
-    : '<tr><td colspan="21" class="empty">No items yet. Choose Add item to start.</td></tr>';
+    : '<tr><td colspan="22" class="empty">No items yet. Choose Add item to start.</td></tr>';
   $("count").textContent = items.length + (items.length === 1 ? " item" : " items");
   if (focus) { const el = $("rows").querySelector(`[data-i="${focus.i}"][data-k="${focus.k}"]`); if (el) el.focus(); }
 }
@@ -121,6 +121,40 @@ $("rows").addEventListener("click", e => {
   errorMap = Object.fromEntries(Object.entries(errorMap).filter(([i]) => +i !== del).map(([i, e]) => [+i > del ? i - 1 : i, e]));
   edited(); render();
 });
+
+// Drag a row's grip to reorder the lines. Line numbers stay with their item; print order follows the rows.
+let dragFrom = null;
+const clearDrop = () => $("rows").querySelectorAll(".drop-before,.drop-after,.dragging").forEach(r => r.classList.remove("drop-before", "drop-after", "dragging"));
+const dropAfter = (e, tr) => { const r = tr.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+$("rows").addEventListener("dragstart", e => {
+  const g = e.target.closest("[data-drag]"); if (!g) return;
+  dragFrom = +g.dataset.drag;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", "");
+  e.dataTransfer.setDragImage(g.closest("tr"), 10, 10);
+  g.closest("tr").classList.add("dragging");
+});
+$("rows").addEventListener("dragover", e => {
+  const tr = dragFrom != null && e.target.closest("tr[data-row]"); if (!tr) return;
+  e.preventDefault();
+  $("rows").querySelectorAll(".drop-before,.drop-after").forEach(r => r.classList.remove("drop-before", "drop-after"));
+  tr.classList.add(dropAfter(e, tr) ? "drop-after" : "drop-before");
+});
+$("rows").addEventListener("drop", e => {
+  const tr = dragFrom != null && e.target.closest("tr[data-row]"); if (!tr) return;
+  e.preventDefault();
+  let to = +tr.dataset.row + (dropAfter(e, tr) ? 1 : 0);
+  if (to > dragFrom) to--;
+  if (to !== dragFrom) {
+    const errs = items.map((_, i) => errorMap[i]);
+    items.splice(to, 0, ...items.splice(dragFrom, 1));
+    errs.splice(to, 0, ...errs.splice(dragFrom, 1));
+    errorMap = Object.fromEntries(errs.map((v, i) => [i, v]).filter(([, v]) => v));
+    edited(); render();
+  }
+  dragFrom = null; clearDrop();
+});
+$("rows").addEventListener("dragend", () => { dragFrom = null; clearDrop(); });
 
 /* ---------- add from SKUs ---------- */
 $("addSkus").onclick = () => {
@@ -267,20 +301,22 @@ function weightText(parts, item) {
 
 /** True if the part number is in the Product Data table (shown as a check in the sheet's STOCK column). */
 // ULDRW sides and bodies never get the checkmark.
-const inInventory = partNo => !/^ULDRW.*_(SIDE|BODY)$/.test(partNo) && Inventory.rows.some(r => String(r["Part Number"]) === partNo);
+// Drawer sides/bodies and No handles (0IC) doors are never stock.
+const inInventory = partNo => !/^ULDRW.*_(SIDE|BODY)$/.test(partNo) && !/_0IC$/.test(partNo) &&Inventory.rows.some(r => String(r["Part Number"]) === partNo);
 
 /** One sheet for a unit. parts is the list for this page; heading names the page (main BOM or hardware). */
-function sheetHTML(b, job, n, total, totalLines, parts, heading) {
+// side (optional) replaces the job tag and line text, e.g. for the FT BOMS tab: { tag, info }.
+function sheetHTML(b, job, n, total, totalLines, parts, heading, side) {
   const it = b.item;
   const rows = parts.length
     ? bomRows(parts).map(p => p.header
       ? `<tr class="asm ${asmClass(p.header)}"><td>${esc(p.header)}</td><td></td><td>${p.qty}</td><td>-</td></tr>`
       : `<tr><td>${esc(p.description)}</td><td class="stock">${inInventory(p.partNo) ? "✓" : ""}</td><td>${p.qty}</td><td>${esc(p.partNo)}</td></tr>`).join("")
     : `<tr><td colspan="4">No parts defined yet for ${esc(it.constructor.label)}.</td></tr>`;
-  // Wall cabinets have a custom height, so no ADA/Full Height prefix.
-  const title = it instanceof WallCabinet ? it.constructor.label : `${it.height === 30 ? "ADA Height" : "Full Height"} ${it.constructor.label}`;
+  // Wall cabinets have a custom height and bridge kits none, so no ADA/Full Height prefix.
+  const title = it instanceof WallCabinet || it.height === "" ?it.constructor.label : `${it.isOldAda() ? "Old ADA Height" : it.isAda() ? "ADA Height" : "Full Height"} ${it.constructor.label}`;
   const dim = v => (v === "" ? "-" : `${v}"`);
-  const chips = [it.subtype, it.drawer && it.drawer !== "None" ? it.drawer : "", it.door].map(c => `<span>${esc(c || "-")}</span>`).join("");
+  const chips = [it.subtype, it.drawer && it.drawer !== "None" ? it.drawer : "", it.noHandles === true ? `${it.door} · No handles` : it.door].map(c => `<span>${esc(c || "-")}</span>`).join("");
   return `<article class="sheet">
     <div>
       <h2>${heading}</h2>
@@ -288,8 +324,8 @@ function sheetHTML(b, job, n, total, totalLines, parts, heading) {
       ${heading === "BILL OF MATERIAL" ? `<div class="skubox notesbox"><span>Special Instructions</span><b>${esc(it.notes || "")}</b></div>` : ""}
     </div>
     <div class="sheet-side">
-      <div class="sheet-tag">${esc(job.slice(-4))}-${b.line}</div>
-      <p><b>Job Number: ${esc(job)}</b><br>Line ${b.line} of ${totalLines} · Cabinet ${n} of ${total}</p>
+      <div class="sheet-tag">${side ? esc(side.tag) : `${esc(job.slice(-4))}-${b.line}`}</div>
+      <p>${side ? side.info : `<b>Job Number: ${esc(job)}</b><br>Line ${b.line} of ${totalLines} · Cabinet ${n} of ${total}`}</p>
       <div class="sheet-img">${sheetImg(it)}</div>
       <h3>${esc(title)}</h3>
       <div class="dims"><div><span>WIDTH</span><b>${dim(it.width)}</b></div><div><span>DEPTH</span><b>${dim(it.depth)}</b></div><div><span>HEIGHT</span><b>${dim(it.height)}</b></div></div>
@@ -304,6 +340,8 @@ function sheetHTML(b, job, n, total, totalLines, parts, heading) {
 }
 
 function renderSheets(job, boms, totalLines) {
+  // Some types (end panels, fillers, support panels) get no printed BOM; their parts still count in the tally.
+  boms = boms.filter(b => !b.item.constructor.noSheet);
   const units = boms.reduce((n, b) => n + b.item.qty, 0);
   const out = [];
   let n = 0;
@@ -350,8 +388,7 @@ $("generate").onclick = () => {
   errorMap = {};
   let first = null;
   items.forEach((it, i) => {
-    const e = it.validate();
-    if (items.some((o, j) => j !== i && o.line === it.line && it.line !== "")) e.line = `Line ${it.line} is used more than once.`;
+    const e = it.validate(); // the same line number may be used on more than one item
     if (Object.keys(e).length) { errorMap[i] = e; first = first || { i, k: Object.keys(e)[0], msg: Object.values(e)[0] }; }
   });
   if (!job) { $("jobNo").classList.add("invalid"); $("jobErr").textContent = "Enter a job number."; }
@@ -374,7 +411,7 @@ $("generate").onclick = () => {
 };
 
 /* ---------- views ---------- */
-const VIEWS = ["job-builder", "bom-results", "product-data", "parts-used", "print"];
+const VIEWS = ["job-builder", "bom-results", "product-data", "parts-used", "ft-boms", "print"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "job-builder";
   VIEWS.forEach(n => $("v-" + n).classList.toggle("on", n === v));

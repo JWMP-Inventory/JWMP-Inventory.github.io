@@ -1,6 +1,6 @@
 /** The list of item types offered in the UI. To add a type: create its class, then add it here and in index.html. */
 const ItemRegistry = {
-  all: [Base, SinkBase, DrawerBank, BasePullout, GrillCabinet, WallCabinet],
+  all: [Base, SinkBase, DrawerBank, BasePullout, GrillCabinet, WallCabinet, ApplianceBridge, CountertopSupportPanel, BaseFiller, BaseEndPanel],
 
   get(type) {
     return this.all.find(c => c.type === type);

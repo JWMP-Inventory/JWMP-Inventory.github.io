@@ -33,6 +33,7 @@ const Inventory = {
     $("invMsg").hidden = true;
     $("invTools").hidden = !this.editable();
     this.render();
+    if (typeof renderFt === "function") renderFt(); // FT sheet's STOCK checks and weight
   },
 
   isEdited(i, col) {

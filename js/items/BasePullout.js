@@ -40,20 +40,20 @@ class BasePullout extends Item {
     if (!code) return "";
     return [
       LOCATION_CODES[this.location], this.steel,
-      `${this.height === 30 ? "A" : "F"}HBPO${code}${String(this.width).padStart(2, "0")}`, this.depth,
+      `${this.isAda() ? "A" : "F"}HBPO${code}${String(this.width).padStart(2, "0")}`, this.depth,
     ].join("-");
   }
 
   parts() {
-    const d = this.depth, dd = DRAWER_DEPTHS[d];
+    const d = this.depth, dd = DRAWER_DEPTHS[d], rpp = this.pilasterPrefix();
     return [
       // Base box minus the header channel.
       ...this.boxParts().filter(p => !p.partNo.startsWith("HECH_")),
       ...inAssembly(HARDWARE_ASSEMBLY, [
-        part("RPP_30_PO", "Front Left Pilaster"),
-        part("RPP_30_R_PO", "Front Right Pilaster"),
-        part("RPP_30_PO_REAR", "Rear Left Pilaster"),
-        part("RPP_30_R_PO_REAR", "Rear Right Pilaster"),
+        part(`${rpp}_PO`, "Front Left Pilaster"),
+        part(`${rpp}_R_PO`, "Front Right Pilaster"),
+        part(`${rpp}_PO_REAR`, "Rear Left Pilaster"),
+        part(`${rpp}_R_PO_REAR`, "Rear Right Pilaster"),
         part(`UDRW_BRKT_${dd}L_${d}BOX`, "Left Drawer Bracket"),
         part(`UDRW_BRKT_${dd}R_${d}BOX`, "Right Drawer Bracket"),
       ]),
@@ -79,20 +79,25 @@ class BasePullout extends Item {
 
   /** Door height used in pullout part numbers (full height door; no drawers above). */
   doorHeight() {
-    return 30;
+    return this.isOldAda() ? 28 : 30;
   }
 
   /** Finished pullout front, e.g. ILBPO_SLAB_18_30_DF / _DB (other styles follow the door rules). */
   frontParts() {
     const w = this.width, h = this.doorHeight(), style = this.styleCode();
-    if (style === "AP") return inAssembly("Pullout Front Assembly", this.beveledParts("ILBPO", w, h), 1);
+    const brackets = [
+      part(`ILBPO_FCT_${pad2(w)}`, "Top Bracket"),
+      part(`ILBPO_FCB_${pad2(w)}`, "Bottom Bracket"),
+    ];
+    if (style === "AP") return inAssembly("Pullout Front Assembly", [...this.beveledParts("ILBPO", w, h), ...brackets], 1);
     // 2-digit width; handle style at the end when the front gets a handle, e.g. ILBPO_SLAB_09_30_DF_6IC.
-    const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${HANDLE_STYLE}`;
+    const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${this.handleCode()}`;
     const code = this.frontCode("ILBPO", w, h);
     return inAssembly("Pullout Front Assembly", [
       part(`${code}_DF${handle}`, "Pullout Front", 1, this.frontBldg()),
       part(`${code}_DB${handle}`, "Pullout Back", 1, this.frontBldg()),
       ...(style === "TRS" ? [part(`ILBPO_TRS_${pad2(w)}_${h}_TRSIP`, "TRS Inner Panel")] : []),
+      ...brackets,
     ], 1);
   }
 
