@@ -336,6 +336,289 @@
      "after": 52
     }
    ]
+  },
+  {
+   "id": "my7lcmag",
+   "action": "Release",
+   "job": "104234",
+   "desc": "J&L Construction Group",
+   "date": "2026-12-28T18:08:53.464Z",
+   "user": "JWMP-Inventory",
+   "parts": [
+    {
+     "partNo": "HE_36_24",
+     "qty": 3,
+     "before": 15,
+     "after": 12
+    },
+    {
+     "partNo": "FL_36_24",
+     "qty": 3,
+     "before": 10,
+     "after": 7
+    },
+    {
+     "partNo": "LHS_24_34.5",
+     "qty": 3,
+     "before": 47,
+     "after": 44
+    },
+    {
+     "partNo": "RHS_24_34.5",
+     "qty": 3,
+     "before": 42,
+     "after": 39
+    },
+    {
+     "partNo": "BA_36_34.5",
+     "qty": 3,
+     "before": 11,
+     "after": 8
+    },
+    {
+     "partNo": "24_3.5FLCH_LEFT",
+     "qty": 3,
+     "before": 180,
+     "after": 177
+    },
+    {
+     "partNo": "24_3.5FLCH_RIGHT",
+     "qty": 3,
+     "before": 180,
+     "after": 177
+    },
+    {
+     "partNo": "HC_34.5L_FTR_DR",
+     "qty": 3,
+     "before": 175,
+     "after": 172
+    },
+    {
+     "partNo": "HC_34.5R_FTR_DR",
+     "qty": 3,
+     "before": 175,
+     "after": 172
+    },
+    {
+     "partNo": "HECH_24",
+     "qty": 3,
+     "before": 35,
+     "after": 32
+    },
+    {
+     "partNo": "RPP_30_ADJSH",
+     "qty": 3,
+     "before": 19,
+     "after": 16
+    },
+    {
+     "partNo": "RPP_30_ADJSH_REAR",
+     "qty": 3,
+     "before": 19,
+     "after": 16
+    },
+    {
+     "partNo": "RPP_30_R_ADJSH",
+     "qty": 3,
+     "before": 19,
+     "after": 16
+    },
+    {
+     "partNo": "RPP_30_R_ADJSH_REAR",
+     "qty": 3,
+     "before": 19,
+     "after": 16
+    }
+   ],
+   "used": [
+    {
+     "partNo": "24_3.5FLCH_LEFT",
+     "description": "Left Floor Channel",
+     "qty": 3
+    },
+    {
+     "partNo": "24_3.5FLCH_RIGHT",
+     "description": "Right Floor Channel",
+     "qty": 3
+    },
+    {
+     "partNo": "BA_36_34.5",
+     "description": "Back",
+     "qty": 3
+    },
+    {
+     "partNo": "BEP_1-24",
+     "description": "Base End Panel",
+     "qty": 1
+    },
+    {
+     "partNo": "BFL19",
+     "description": "Base Filler",
+     "qty": 1
+    },
+    {
+     "partNo": "FL_36_24",
+     "description": "Floor",
+     "qty": 3
+    },
+    {
+     "partNo": "HC_34.5L_FTR_DR",
+     "description": "Left Hinge Channel",
+     "qty": 3
+    },
+    {
+     "partNo": "HC_34.5R_FTR_DR",
+     "description": "Right Hinge Channel",
+     "qty": 3
+    },
+    {
+     "partNo": "HE_36_24",
+     "description": "Header",
+     "qty": 3
+    },
+    {
+     "partNo": "HECH_24",
+     "description": "Header Channel",
+     "qty": 3
+    },
+    {
+     "partNo": "LHS_24_34.5",
+     "description": "Left Side",
+     "qty": 3
+    },
+    {
+     "partNo": "RHS_24_34.5",
+     "description": "Right Side",
+     "qty": 3
+    },
+    {
+     "partNo": "RPP_30_ADJSH",
+     "description": "Front Left Pilaster",
+     "qty": 3
+    },
+    {
+     "partNo": "RPP_30_ADJSH_REAR",
+     "description": "Rear Left Pilaster",
+     "qty": 3
+    },
+    {
+     "partNo": "RPP_30_R_ADJSH",
+     "description": "Front Right Pilaster",
+     "qty": 3
+    },
+    {
+     "partNo": "RPP_30_R_ADJSH_REAR",
+     "description": "Rear Right Pilaster",
+     "qty": 3
+    },
+    {
+     "partNo": "RPPSH_36x24",
+     "description": "Shelf",
+     "qty": 3
+    },
+    {
+     "partNo": "RPPSH_BRKT_L",
+     "description": "Left Shelf Bracket",
+     "qty": 6
+    },
+    {
+     "partNo": "RPPSH_BRKT_R",
+     "description": "Right Shelf Bracket",
+     "qty": 6
+    },
+    {
+     "partNo": "ULBLD_SLAB_18_30_DB_6IC",
+     "description": "Left Door Back",
+     "qty": 3
+    },
+    {
+     "partNo": "ULBLD_SLAB_18_30_DF_6IC",
+     "description": "Left Door Front",
+     "qty": 3
+    },
+    {
+     "partNo": "ULBRD_SLAB_18_30_DB_6IC",
+     "description": "Right Door Back",
+     "qty": 3
+    },
+    {
+     "partNo": "ULBRD_SLAB_18_30_DF_6IC",
+     "description": "Right Door Front",
+     "qty": 3
+    },
+    {
+     "partNo": "CAB_LEG_4.5",
+     "description": "Cabinet Leg",
+     "qty": 12,
+     "hardware": true
+    },
+    {
+     "partNo": "CAP_6IN_TUBE",
+     "description": "Handle Tube",
+     "qty": 6,
+     "hardware": true
+    },
+    {
+     "partNo": "CAP_STEM",
+     "description": "Handle Stem",
+     "qty": 12,
+     "hardware": true
+    },
+    {
+     "partNo": "HD_HINGE",
+     "description": "Soft Close Hinge",
+     "qty": 12,
+     "hardware": true
+    },
+    {
+     "partNo": "RB_BUMPER",
+     "description": "Rubber Bumper",
+     "qty": 12,
+     "hardware": true
+    },
+    {
+     "partNo": "RIVET_10",
+     "description": "#10 Rivet",
+     "qty": 126,
+     "hardware": true
+    },
+    {
+     "partNo": "RIVNUT_.25_20",
+     "description": "1/4-20 Rivnut",
+     "qty": 48,
+     "hardware": true
+    },
+    {
+     "partNo": "RIVNUT_10",
+     "description": "#10 Rivnut",
+     "qty": 90,
+     "hardware": true
+    },
+    {
+     "partNo": "RIVNUT_8",
+     "description": "#8 Rivnut",
+     "qty": 24,
+     "hardware": true
+    },
+    {
+     "partNo": "SCREW_.25_20",
+     "description": "1/4-20 Screw",
+     "qty": 48,
+     "hardware": true
+    },
+    {
+     "partNo": "SCREW_10",
+     "description": "#10 Screw",
+     "qty": 90,
+     "hardware": true
+    },
+    {
+     "partNo": "SCREW_8",
+     "description": "#8 Screw",
+     "qty": 24,
+     "hardware": true
+    }
+   ]
   }
  ]
 }
