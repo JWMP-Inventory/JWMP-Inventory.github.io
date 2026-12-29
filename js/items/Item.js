@@ -220,6 +220,12 @@ class Item {
     return style === "INT" ? `${prefix}_${w}_${h}_INT` : `${prefix}_${style}_${w}_${h}`;
   }
 
+  /** Finished door/drawer back. Thin Rail Shaker uses the slab back, made in the slab building. */
+  backPart(code, handle, name) {
+    const trs = this.styleCode() === "TRS";
+    return part(`${trs ? code.replace("_TRS_", "_SLAB_") : code}_DB${handle}`, name, 1, trs ? "505" : this.frontBldg());
+  }
+
   /** Slab finished fronts come from 505; other door styles from 307. */
   frontBldg() {
     return this.styleCode() === "SLAB" ? "505" : "307";
@@ -251,7 +257,7 @@ class Item {
     const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${noHandle ? NO_HANDLE_CODE : this.handleCode()}`;
     return [
       part(`${code}_DF${handle}`, "Finished Drawer Front", 1, this.frontBldg()),
-      part(`${code}_DB${handle}`, "Finished Drawer Rear", 1, this.frontBldg()),
+      this.backPart(code, handle, "Finished Drawer Rear"),
       ...(style === "TRS" ? [part(`ULBDRW_TRS_${pad2(w)}_${h}_TRSIP`, "TRS Inner Panel for Drawers")] : []),
     ];
   }

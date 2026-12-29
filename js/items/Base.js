@@ -180,7 +180,7 @@ class Base extends Item {
     // Doors with handles carry the handle style at the end, e.g. ULBLD_SLAB_09_30_DF_6IC.
     const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${this.handleCode()}`;
     const code = this.frontCode(`ULB${swing[0]}D`, width, this.doorHeight());
-    const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, this.frontBldg()), part(`${code}_DB${handle}`, `${swing} Door Back`, 1, this.frontBldg())];
+    const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, this.frontBldg()), this.backPart(code, handle, `${swing} Door Back`)];
     if (style === "TRS") parts.push(part(`ULB${swing[0]}D_TRS_${pad2(width)}_${this.doorHeight()}_TRSIP`, "TRS Inner Panel for Doors"));
     return inAssembly(`${swing} Door Assembly`, parts, 1);
   }
