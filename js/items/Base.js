@@ -181,7 +181,7 @@ class Base extends Item {
     const handle = NO_HANDLE_STYLES.includes(this.door) ? "" : `_${this.handleCode()}`;
     const code = this.frontCode(`ULB${swing[0]}D`, width, this.doorHeight());
     const parts = [part(`${code}_DF${handle}`, `${swing} Door Front`, 1, this.frontBldg()), part(`${code}_DB${handle}`, `${swing} Door Back`, 1, this.frontBldg())];
-    if (style === "TRS") parts.push(part(`ULB${swing[0]}D_TRS_${pad2(width)}_TRSIP`, "TRS Inner Panel for Doors"));
+    if (style === "TRS") parts.push(part(`ULB${swing[0]}D_TRS_${pad2(width)}_${this.doorHeight()}_TRSIP`, "TRS Inner Panel for Doors"));
     return inAssembly(`${swing} Door Assembly`, parts, 1);
   }
 }

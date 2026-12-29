@@ -49,7 +49,7 @@ const drawerWeight = (w, h, d) => 0.044 * h * (w + d) + 0.0071 * w * d;
 const drawerFrontWeight = (w, h) => 0.016 * w * h;
 const SHELF_COUNTS =[0, 1, 2, 3, 4];
 const STANDARD_DEPTHS = [24, 28, 32];
-const WALL_DEPTHS = [13, 24];
+const WALL_DEPTHS = [13, 18, 24];
 const STANDARD_HEIGHTS = [{ value: 30, label: "30 (ADA)" }, { value: 32.5, label: "32.5 (Old ADA)" }, { value: 34.5, label: "34.5" }];
 
 // Every configurable property an item can have (qty is handled separately).

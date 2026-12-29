@@ -32,7 +32,7 @@ The job and items are saved in your browser automatically, so closing the tab do
 | Sink Base | Same as Base with `SB` in place of `B`. False drawers only. | `1200-304SS-FHSB30-2D-1FQDR-24` |
 | Drawer Bank | `[loc]-304SS-[count][A if ADA]DB[width]-[drawers]-[depth]` | `1100-304SS-4DB18-4QDR-24` |
 | Base Pullout | `[loc]-304SS-[F\|A]HBPO[type][width]-[depth]` | `1100-304SS-FHBPOSTC18-24` |
-| Wall Cabinet | `[loc]-304SS-W[width][height]-[1D\|2D][-swing]-[depth]` | `1100-304SS-W1830-1D-L-13` |
+| Wall Cabinet | `[loc]-304SS-W[width][height]-[1D\|2D]-[depth][-swing]` | `1100-304SS-W1830-1D-13-L` |
 
 - `loc` is `1100` for Indoor or `1200` for Outdoor.
 - `F` is full height (34.5"); `A` is ADA (30").

@@ -13,11 +13,14 @@ class WallCabinet extends Base {
     };
   }
 
-  // SKU: [location]-304SS-W[width][height]-[1D|2D][-swing, single door only]-[depth], e.g. 1100-304SS-W1830-1D-L-24
+  // SKU: [location]-304SS-W[width][height]-[1D|2D]-[depth][-swing, single door only], e.g. 1100-304SS-W1830-1D-24-L
+  // The older order with the swing before the depth (W1830-1D-L-24) is also read.
   static fromSku(sku) {
-    const m = sku.match(/^(\d+)-304SS-W(\d{2})(\d{2,}(?:\.\d+)?)-([12])D(?:-([LR]))?-(\d+)$/);
+    const m = sku.match(/^(\d+)-304SS-W(\d{2})(\d{2,}(?:\.\d+)?)-([12])D(?:-([LR])-(\d+)|-(\d+)(?:-([LR]))?)$/);
     if (!m) return null;
-    const [, loc, width, height, doors, swing, depth] = m;
+    // The swing may come after or before the depth; 2 doors have none.
+    const [, loc, width, height, doors, swingFirst, depthLast, depthFirst, swingLast] = m;
+    const swing = swingFirst || swingLast, depth = depthLast || depthFirst;
     return {
       location: keyOf(LOCATION_CODES, loc),
       subtype: doors === "1" ? "Single Door" : "Double Door",
@@ -41,7 +44,7 @@ class WallCabinet extends Base {
     return [
       LOCATION_CODES[this.location], this.steel,
       `W${String(this.width).padStart(2, "0")}${String(this.height).padStart(2, "0")}`,
-      single ? "1D" : "2D", single && this.swing[0], this.depth,
+      single ? "1D" : "2D", this.depth, single && this.swing[0],
     ].filter(Boolean).join("-");
   }
 
