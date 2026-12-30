@@ -185,9 +185,9 @@ const DxfCopy = {
       const font = pdf && await combined.embedFont(PDFLib.StandardFonts.HelveticaBold);
       for (const p of tally) {
         // Parts not found by their own name are tried once more under another name:
-        // drawer box parts ULDRW... and TRS inner panels ..._TRSIP with _6IC added; door backs (ULBLD/ULBRD ..._DB_0IC) as _6IC.
-        // Finished drawer fronts and rears (ULBDRW ..._DF / _DB) are never retried.
-        const alt = /^ULDRW|_TRSIP$/i.test(p.partNo) ? `${p.partNo}_6IC`
+        // drawer box parts ULDRW... and TRS inner panels ..._TRSIP and Integrated door/drawer fronts and backs ..._INT_DF / _DB with _6IC added; door backs (ULBLD/ULBRD ..._DB_0IC) as _6IC.
+        // Other finished drawer fronts and rears (ULBDRW ..._DF / _DB) are never retried.
+        const alt = /^ULDRW|_TRSIP$|^ULB([LR]D|DRW)_.*_INT_D[FB]$/i.test(p.partNo) ? `${p.partNo}_6IC`
           : /^ULB[LR]D.*_DB_0IC$/i.test(p.partNo) ? p.partNo.replace(/_0IC$/i, "_6IC") : "";
         let h = files.get(p.partNo.toLowerCase()), via = "";
         if (!h && alt && (h = files.get(alt.toLowerCase()))) via = ` (from ${alt})`;
