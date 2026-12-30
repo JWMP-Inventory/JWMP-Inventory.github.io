@@ -58,6 +58,7 @@ class WallCabinet extends Base {
         part(`FL_${w}_${d}`, "Floor"),
         part(`HE_${w}_${d}`, "Header"),
         part(`LRCV_${w}_${d}`, "Lower Cover"),
+        ...(+d === 24 ? [part(`PTOP_${w}_${d}`, "PTOP")] : []), // 24" deep only
         ...this.hingeChannelParts(h),
       ]),
       // Shelves only; wall cabinets have no pilasters or shelf brackets.
@@ -77,7 +78,7 @@ class WallCabinet extends Base {
     const rules = [
       [/^W?BA_/, () => 0.0131 * w * h],
       [/^[LR]HS_/, () => 0.0128 * d * h],
-      [/^(FL|LRCV)_/, () => 0.9 + 0.0147 * w * d],
+      [/^(FL|LRCV|PTOP)_/, () => 0.9 + 0.0147 * w * d],
       [/^HE_/, () => 0.84 + 0.084 * w + 0.04 * (d - 24)],
       [/^HC_/, () => 0.0696 * h],
       [/^USH_/, () => 0.2 + 0.0115 * w * d], // from the Base shelves (RPPSH), within ~5% at 24" deep
